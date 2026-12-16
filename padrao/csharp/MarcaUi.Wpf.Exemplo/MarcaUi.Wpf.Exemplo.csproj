@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\MarcaUi.props" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>ProgramaExemploWpf</AssemblyName>
+    <Version>1.3.2</Version>
+    <ApplicationIcon>..\MarcaUi.WinForms\Recursos\$(Marca)\icone.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MarcaUi.Wpf\MarcaUi.Wpf.csproj" />
+  </ItemGroup>
+</Project>
