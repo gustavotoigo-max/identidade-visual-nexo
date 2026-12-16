@@ -1,0 +1,46 @@
+name: Padrão de janela
+
+on:
+  push:
+    paths: ["padrao/**", ".github/workflows/padrao.yml"]
+  pull_request:
+    paths: ["padrao/**", ".github/workflows/padrao.yml"]
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -r padrao/python/requirements.txt pytest
+      - run: python -m pytest padrao/python/testes -q
+      - name: Capturas
+        working-directory: padrao/python
+        run: python capturar.py capturas-ci
+      - uses: actions/upload-artifact@v4
+        with: { name: capturas-python, path: padrao/python/capturas-ci }
+
+  csharp:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet test padrao/csharp/MarcaUi.Testes
+      - name: Compilar e capturar as duas marcas
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capturas-ci | Out-Null
+          foreach ($marca in "nexotool", "datarestore") {
+            dotnet build padrao/csharp/MarcaUi.Exemplo -c Release -p:Marca=$marca -o "saida/$marca" -warnaserror
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            foreach ($tema in "claro", "escuro") {
+              $p = Start-Process "saida/$marca/ProgramaExemplo.exe" -ArgumentList "--captura", "$PWD/capturas-ci/winforms-$marca-$tema.png", $tema -PassThru
+              if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela de exemplo não fechou" }
+            }
+          }
+          Get-ChildItem capturas-ci
+      - uses: actions/upload-artifact@v4
+        with: { name: capturas-winforms, path: capturas-ci }

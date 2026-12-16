@@ -117,5 +117,5 @@ ou fonte escrita direto.
 | Tecnologia | Onde | Situação |
 |---|---|---|
 | Python / PyQt5 | [`python/marca_ui`](python/README.md) | Pronta (janela, tema claro/escuro, faixa de atualização, testes) |
-| C# / WinForms | `csharp/` | Em seguida |
+| C# / WinForms | [`csharp/MarcaUi.WinForms`](csharp/README.md) | Pronta (janela, tema, faixa de atualização, diálogo, testes) |
 | C# / WPF | `csharp/` | Em seguida |
