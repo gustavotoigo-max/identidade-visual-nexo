@@ -7,11 +7,12 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\MarcaUi.WinForms\Nucleo\*.cs" Link="Nucleo\%(Filename)%(Extension)" />
+    <Compile Include="..\MarcaUi.WinForms\Nucleo\**\*.cs" Link="Nucleo\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\MarcaUi.WinForms\Recursos\padrao-janela.json" LogicalName="MarcaUi.padrao-janela.json" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
