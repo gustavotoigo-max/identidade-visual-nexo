@@ -1,4 +1,4 @@
-"""Janela padrão (PADRAO-DE-JANELA.md) para PyQt5, nas marcas Nexotool e Datarestore.
+"""Janela padrão (PADRAO-DE-JANELA.md) para PyQt5 ou PySide6, nas marcas Nexotool e Datarestore.
 
     from marca_ui import aplicar_tema, JanelaPadrao, Cartao
     app = QtWidgets.QApplication(sys.argv)
@@ -17,7 +17,7 @@ import sys
 import threading
 from pathlib import Path
 
-from PyQt5 import QtCore, QtGui, QtSvg, QtWidgets
+from ._qt import QtCore, QtGui, QtSvg, QtWidgets, Signal, pos_global
 
 from . import atualizacao, licenca
 from .marca import Marca
@@ -190,20 +190,20 @@ class Cabecalho(QtWidgets.QFrame):
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.LeftButton and self._livre(e.pos()):
-            self._origem = e.globalPos() - self._janela.frameGeometry().topLeft()
-            self._clique = e.globalPos()
+            self._origem = pos_global(e) - self._janela.frameGeometry().topLeft()
+            self._clique = pos_global(e)
         super().mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
         if self._origem is not None and e.buttons() & QtCore.Qt.LeftButton:
-            if (e.globalPos() - self._clique).manhattanLength() < QtWidgets.QApplication.startDragDistance():
+            if (pos_global(e) - self._clique).manhattanLength() < QtWidgets.QApplication.startDragDistance():
                 return
             alca = self._janela.windowHandle()
             if alca is not None and alca.startSystemMove():  # Qt 5.15+: Aero Snap funciona
                 self._origem = None
                 return
             if not self._janela.isMaximized():
-                self._janela.move(e.globalPos() - self._origem)
+                self._janela.move(pos_global(e) - self._origem)
         super().mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
@@ -218,10 +218,10 @@ class Cabecalho(QtWidgets.QFrame):
 
 # ------------------------------------------------------------------ faixa de atualização
 class _Verificacao(QtCore.QObject):
-    pronta = QtCore.pyqtSignal(object)
-    progresso = QtCore.pyqtSignal(float)
-    baixado = QtCore.pyqtSignal(object)
-    falhou = QtCore.pyqtSignal(str)
+    pronta = Signal(object)
+    progresso = Signal(float)
+    baixado = Signal(object)
+    falhou = Signal(str)
 
 
 class FaixaAtualizacao(QtWidgets.QFrame):
@@ -370,7 +370,7 @@ class Rodape(QtWidgets.QFrame):
 class MenuLateral(QtWidgets.QFrame):
     """Menu de seções (só para programas com duas ou mais). Emite o índice escolhido."""
 
-    escolhido = QtCore.pyqtSignal(int)
+    escolhido = Signal(int)
 
     def __init__(self, marca: Marca, parent=None):
         super().__init__(parent)
@@ -409,9 +409,9 @@ class MenuLateral(QtWidgets.QFrame):
 
 # ------------------------------------------------------------------ licença (só Nexotool)
 class _SinaisLicenca(QtCore.QObject):
-    situacao = QtCore.pyqtSignal(object)
-    pedido = QtCore.pyqtSignal(object)
-    falhou = QtCore.pyqtSignal(str)
+    situacao = Signal(object)
+    pedido = Signal(object)
+    falhou = Signal(str)
 
 
 class PainelLicenca(QtWidgets.QWidget):

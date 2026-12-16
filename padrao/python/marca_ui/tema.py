@@ -8,7 +8,7 @@ Tudo o mais (QPushButton, QLineEdit, QComboBox, QProgressBar, QTableView...) já
 """
 from __future__ import annotations
 
-from PyQt5 import QtGui, QtWidgets
+from ._qt import QtGui, QtWidgets, familias_de_fonte
 
 from .marca import Marca, carregar, pasta_recursos
 
@@ -28,7 +28,7 @@ def carregar_fontes(m: Marca) -> None:
 
 def familia(nome: str) -> str:
     """Primeira fonte disponível: a da marca ou Segoe UI."""
-    return nome if nome in QtGui.QFontDatabase().families() else "Segoe UI"
+    return nome if nome in familias_de_fonte() else "Segoe UI"
 
 
 def folha_de_estilo(m: Marca) -> str:

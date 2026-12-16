@@ -1,4 +1,4 @@
-"""Padrão de janela Nexotool / Datarestore para PyQt5 (ver padrao/PADRAO-DE-JANELA.md).
+"""Padrão de janela Nexotool / Datarestore para PyQt5 ou PySide6 (ver padrao/PADRAO-DE-JANELA.md).
 
 A marca vem da compilação (`_marca_build.py`) ou, no desenvolvimento, da variável MARCA.
 """

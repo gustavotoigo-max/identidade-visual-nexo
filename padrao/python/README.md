@@ -1,4 +1,4 @@
-# marca_ui · padrão de janela em PyQt5 (Nexotool e Datarestore)
+# marca_ui · padrão de janela em PyQt5 ou PySide6 (Nexotool e Datarestore)
 
 Implementa o [`PADRAO-DE-JANELA.md`](../PADRAO-DE-JANELA.md) para programas Python. Um código,
 duas marcas: a marca é escolhida na compilação e muda só cores, fontes, raios, sombra,
@@ -13,6 +13,10 @@ logotipo e ícone.
 
 Copie a pasta `marca_ui/` para o projeto (ela leva o `padrao-janela.json`, os logotipos,
 os ícones e as fontes) e instale `requirements.txt`.
+
+A biblioteca usa a ligação Qt do programa: PyQt5 (Gerador de Listagem, SuperCopy) ou PySide6
+(DriveFlow). Ela segue a que o programa já importou; a variável `MARCA_UI_QT=pyqt5|pyside6`
+força uma. Não misture as duas no mesmo programa. Em PySide6, instale `PySide6` no lugar de `PyQt5`.
 
 ```python
 from marca_ui import Canal, Cartao, Formulario, JanelaPadrao, aplicar_tema
