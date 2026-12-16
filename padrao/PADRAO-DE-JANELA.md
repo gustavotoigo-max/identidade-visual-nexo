@@ -118,4 +118,4 @@ ou fonte escrita direto.
 |---|---|---|
 | Python / PyQt5 | [`python/marca_ui`](python/README.md) | Pronta (janela, tema claro/escuro, faixa de atualização, testes) |
 | C# / WinForms | [`csharp/MarcaUi.WinForms`](csharp/README.md) | Pronta (janela, tema, faixa de atualização, diálogo, testes) |
-| C# / WPF | `csharp/` | Em seguida |
+| C# / WPF | [`csharp/MarcaUi.Wpf`](csharp/README.md#wpf) | Pronta (janela, tema claro/escuro ao vivo, estilos dos controles, faixa de atualização, diálogo) |

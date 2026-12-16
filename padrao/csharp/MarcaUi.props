@@ -9,6 +9,15 @@
     <DefineConstants Condition="'$(Marca)' == 'nexotool'">$(DefineConstants);MARCA_NEXOTOOL</DefineConstants>
     <DefineConstants Condition="'$(Marca)' == 'datarestore'">$(DefineConstants);MARCA_DATARESTORE</DefineConstants>
   </PropertyGroup>
+  <!--
+    Cada marca compila em pastas próprias (obj\<marca>, bin\<marca>). Sem isso, compilar uma marca depois da outra
+    reaproveitaria recursos já gerados (logotipo, fontes) da marca anterior.
+  -->
+  <PropertyGroup>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">bin\</BaseOutputPath>
+    <OutputPath>$(BaseOutputPath)$(Marca)\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Marca)\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
   <Target Name="MarcaUiValidarMarca" BeforeTargets="BeforeBuild">
     <Error Condition="'$(Marca)' != 'nexotool' And '$(Marca)' != 'datarestore'" Text="Marca desconhecida: '$(Marca)'. Use nexotool ou datarestore." />
   </Target>
