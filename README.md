@@ -25,7 +25,7 @@ Para aplicar a identidade num projeto, veja [`docs/como-aplicar.md`](docs/como-a
 
 ![Logotipos](docs/logotipos.png)
 
-## Padrão de janela comum (Nexotool e Data Restore)
+## Padrão de janela comum (Nexotool e Datarestore)
 
 Todos os softwares saem em duas versões, uma por marca, com a mesma estrutura de janela. As medidas comuns e o que muda por marca estão em [`padrao/PADRAO-DE-JANELA.md`](padrao/PADRAO-DE-JANELA.md) e [`padrao/padrao-janela.json`](padrao/padrao-janela.json), arquivos idênticos nos dois repositórios de identidade.
 

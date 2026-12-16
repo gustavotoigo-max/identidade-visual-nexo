@@ -1,7 +1,7 @@
-# Padrão de janela dos softwares (Nexotool e Data Restore)
+# Padrão de janela dos softwares (Nexotool e Datarestore)
 
 Todos os softwares têm duas versões que fazem exatamente a mesma coisa: uma com a marca
-**Nexotool** (distribuída pelo site nexotool.com.br) e outra com a marca **Data Restore**
+**Nexotool** (distribuída pelo site nexotool.com.br) e outra com a marca **Datarestore**
 (distribuída pelo repositório de cada software). Este padrão garante que eles pareçam um
 conjunto: a **estrutura e as medidas são as mesmas nas duas marcas**; a marca troca só
 cores, fontes, raios, sombra e logotipo.
@@ -72,7 +72,7 @@ arquivo e o JSON são idênticos em `identidade-visual-nexo/padrao/` e
 
 ## O que muda por marca
 
-| | Nexotool | Data Restore |
+| | Nexotool | Datarestore |
 |---|---|---|
 | Fonte de interface | Segoe UI Variable Text | IBM Plex Sans (TTF embutido) |
 | Fonte de títulos | Segoe UI Variable Display | Montserrat (TTF embutido) |
@@ -93,7 +93,7 @@ Valores completos (claro e escuro) em `padrao-janela.json`.
 1. 3 s depois de abrir e a cada 6 h o programa pergunta se há versão nova. Sem internet, não mostra nada.
 2. Havendo, aparece a faixa de atualização. **Atualizar agora** baixa com barra de progresso, confere o SHA-256, fecha o programa, roda o instalador e reabre.
 3. **Versão Nexotool**: consulta o manifesto assinado do site (`/api/atualizacoes/<Executavel>`), com releases `<produto>-vX.Y.Z` no repositório `win-portal`.
-4. **Versão Data Restore**: consulta os releases públicos do repositório de downloads do próprio software (tag `vX.Y.Z`), com o mesmo arquivo de instalação e o SHA-256 do GitHub.
+4. **Versão Datarestore**: consulta os releases públicos do repositório de downloads do próprio software (tag `vX.Y.Z`), com o mesmo arquivo de instalação e o SHA-256 do GitHub.
 
 ## Uma versão, duas marcas
 

@@ -1,5 +1,5 @@
 {
-  "$descricao": "Padrão de janela comum a todos os softwares, nas marcas Nexotool e Data Restore. A estrutura e as medidas em 'comum' são iguais nas duas marcas; 'marcas' troca só cores, fontes, raios, sombra e logotipo. Este arquivo é idêntico nos repositórios identidade-visual-nexo e datarestore-identidade-visual.",
+  "$descricao": "Padrão de janela comum a todos os softwares, nas marcas Nexotool e Datarestore. A estrutura e as medidas em 'comum' são iguais nas duas marcas; 'marcas' troca só cores, fontes, raios, sombra e logotipo. Este arquivo é idêntico nos repositórios identidade-visual-nexo e datarestore-identidade-visual.",
   "versao": "1.0.0",
   "comum": {
     "janela": {
