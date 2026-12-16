@@ -21,7 +21,6 @@ internal static class Program
         {
             janela.StartPosition = FormStartPosition.Manual;
             janela.Location = new Point(0, 0);
-            janela.Size = new Size(1200, 800);
             janela.Shown += (_, _) =>
             {
                 // espera o layout e a pintura; copia da tela só a área do programa (sem moldura do sistema)
@@ -49,12 +48,7 @@ internal static class Program
 
         var entrada = new Cartao("Entrada");
         var form = new Formulario();
-        var linha = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Margin = Padding.Empty };
-        linha.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        linha.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        linha.Controls.Add(new TextBox { Text = @"E:\Clientes\2026\Disco 01", Dock = DockStyle.Fill, Margin = new Padding(0, 0, 10, 0) }, 0, 0);
-        linha.Controls.Add(new Button { Text = "Escolher…", AutoSize = true, Margin = Padding.Empty }, 1, 0);
-        form.Linha("Pasta de origem", linha);
+        form.Linha("Pasta de origem", new TextBox { Text = @"E:\Clientes\2026\Disco 01" }, new Button { Text = "Escolher…", AutoSize = true });
         var modo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         modo.Items.AddRange(new object[] { "Rápida", "Completa" });
         modo.SelectedIndex = 0;

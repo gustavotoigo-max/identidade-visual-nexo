@@ -70,10 +70,18 @@ public class JanelaPadrao : Form
     private Pilha NovaPagina()
     {
         int m = (int)Padrao.Item(0, "conteudo", "margem");
-        var rolagem = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(m), Visible = _secoes.Count == 0 };
-        var pilha = new PilhaDeCartoes();
+        var rolagem = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Visible = _secoes.Count == 0 };
+        // margem 24 em volta (a de baixo vem do espaço livre no fim da rolagem)
+        var pilha = new PilhaDeCartoes { Location = new Point(m, m) };
         rolagem.Controls.Add(pilha);
-        rolagem.Resize += (_, _) => pilha.DefinirLargura(rolagem.ClientSize.Width - rolagem.Padding.Horizontal);
+        rolagem.Controls.Add(new Panel { Size = new Size(1, m), Tag = "transparente" });
+        void Posicionar()
+        {
+            pilha.DefinirLargura(Math.Max(0, rolagem.ClientSize.Width - 2 * m));
+            rolagem.Controls[1].Location = new Point(0, pilha.Bottom);
+        }
+        rolagem.Resize += (_, _) => Posicionar();
+        pilha.SizeChanged += (_, _) => Posicionar();
         _paginas.Controls.Add(rolagem);
         _secoes.Add(rolagem);
         return pilha;
@@ -213,7 +221,7 @@ public class Pilha : FlowLayoutPanel
         if (c.Tag as string == "natural" || c is Button || c is CheckBox || c is RadioButton) return;
         if (c is Label { AutoSize: true } l) { l.MaximumSize = new Size(w, 0); return; }
         if (c is Pilha p) { p.DefinirLargura(w); return; }
-        if (c.AutoSize) { c.MinimumSize = new Size(w, c.MinimumSize.Height); c.MaximumSize = new Size(w, 0); }
+        if (c.AutoSize && c is not TextBoxBase) { c.MinimumSize = new Size(w, c.MinimumSize.Height); c.MaximumSize = new Size(w, 0); }
         else c.Width = w;
     }
 }
@@ -457,15 +465,32 @@ public sealed class Formulario : TableLayoutPanel
         Margin = Padding.Empty; Padding = Padding.Empty;
     }
 
+    /// <summary>Campo com um botão à direita (ex.: pasta + "Escolher…"), 10 px entre eles.</summary>
+    public void Linha(string rotulo, Control campo, Button botao)
+    {
+        var grade = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty, Padding = Padding.Empty };
+        grade.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        grade.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        var moldura = Moldurar(campo);
+        moldura.Dock = DockStyle.Fill;
+        moldura.Margin = new Padding(0, 0, Padrao.Int("controles", "entre-botoes"), 0);
+        botao.Margin = Padding.Empty;
+        grade.Controls.Add(moldura, 0, 0);
+        grade.Controls.Add(botao, 1, 0);
+        Linha(rotulo, grade);
+    }
+
+    private static Control Moldurar(Control c) => c is TextBox { Multiline: false } or ComboBox ? new Campo(c) : c;
+
     public void Linha(string rotulo, Control campo)
     {
+        campo = Moldurar(campo);
         int r = RowCount++;
         RowStyles.Add(new RowStyle(SizeType.AutoSize));
         int entre = Padrao.Int("formulario", "entre-linhas");
         Controls.Add(new Label { Text = rotulo, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0, 0, 12, entre) }, 0, r);
         campo.Margin = new Padding(0, 0, 0, entre);
-        campo.Dock = DockStyle.Fill;
-        if (campo is TextBox or ComboBox) campo.MinimumSize = new Size(0, Padrao.Int("controles", "altura"));
+        campo.Dock = campo is CheckBox or RadioButton or Button ? DockStyle.None : DockStyle.Fill;
         Controls.Add(campo, 1, r);
     }
 }

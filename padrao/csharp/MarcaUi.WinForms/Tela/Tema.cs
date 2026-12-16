@@ -240,7 +240,7 @@ public static class Tema
         b.FlatAppearance.MouseDownBackColor = hover;
         b.EnabledChanged -= AoHabilitar;
         b.EnabledChanged += AoHabilitar;
-        Arredondar(b, Marca.RaioControle);
+        PintorDeBotao.Anexar(b); // cantos arredondados, borda e estados desenhados pelo padrão
     }
 
     private static void AoHabilitar(object? s, EventArgs e) { if (s is Button b) AplicarBotao(b); }
