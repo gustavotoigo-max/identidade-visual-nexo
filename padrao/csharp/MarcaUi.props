@@ -10,6 +10,13 @@
     <DefineConstants Condition="'$(Marca)' == 'datarestore'">$(DefineConstants);MARCA_DATARESTORE</DefineConstants>
   </PropertyGroup>
   <!--
+    Ícone do programa na marca da compilação: icones\nexotool.ico ou icones\datarestore.ico ao lado do .csproj
+    (gerados por padrao/icones/gerar_icones.py). Vai no .exe, na janela e na barra de tarefas.
+  -->
+  <PropertyGroup>
+    <ApplicationIcon Condition="'$(ApplicationIcon)' == '' And Exists('$(MSBuildProjectDirectory)\icones\$(Marca).ico')">icones\$(Marca).ico</ApplicationIcon>
+  </PropertyGroup>
+  <!--
     Cada marca compila em pastas próprias (obj\<marca>, bin\<marca>). Sem isso, compilar uma marca depois da outra
     reaproveitaria recursos já gerados (logotipo, fontes) da marca anterior.
   -->

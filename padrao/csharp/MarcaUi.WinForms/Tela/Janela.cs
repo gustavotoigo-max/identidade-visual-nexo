@@ -36,7 +36,7 @@ public class JanelaPadrao : Form
         AutoScaleMode = AutoScaleMode.Dpi;
         DoubleBuffered = true;
         StartPosition = FormStartPosition.CenterScreen;
-        Icon = Recursos.Icone;
+        Icon = Recursos.IconeDoPrograma;
 
         var minimo = new Size((int)Padrao.Item(0, "janela", "minima"), (int)Padrao.Item(1, "janela", "minima"));
         var inicial = new Size((int)Padrao.Item(0, "janela", "inicial"), (int)Padrao.Item(1, "janela", "inicial"));
@@ -244,6 +244,16 @@ public static class Recursos
 {
     private static Stream? S(string nome) => typeof(Recursos).Assembly.GetManifestResourceStream("MarcaUi." + nome);
     public static Icon? Icone => S("icone.ico") is { } s ? new Icon(s) : null;
+
+    /// <summary>Ícone do próprio programa (ApplicationIcon do .exe, um por programa e marca); sem ele, o da marca.</summary>
+    public static Icon? IconeDoPrograma
+    {
+        get
+        {
+            try { if (Environment.ProcessPath is { } p && Icon.ExtractAssociatedIcon(p) is { } i) return i; } catch { }
+            return Icone;
+        }
+    }
     private static Image? _logo;
     public static Image? Logo => _logo ??= S("logo-cabecalho.png") is { } s ? Image.FromStream(s) : null;
 }

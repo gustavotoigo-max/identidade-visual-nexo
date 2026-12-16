@@ -38,7 +38,7 @@ public class JanelaPadrao : Window
     public JanelaPadrao(string programa, CanalAtualizacao? canal = null)
     {
         Title = programa;
-        Icon = Tema.Icone;
+        // sem Icon: o WPF usa o ícone do próprio .exe (ApplicationIcon, um por programa e marca)
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         UseLayoutRounding = true;
         SnapsToDevicePixels = true;

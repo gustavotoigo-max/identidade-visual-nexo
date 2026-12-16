@@ -14,6 +14,7 @@ Estrutura: cabeçalho (logotipo + nome) → linha degradê → faixa de atualiza
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 from PyQt5 import QtCore, QtGui, QtSvg, QtWidgets
 
@@ -408,15 +409,18 @@ class MenuLateral(QtWidgets.QFrame):
 class JanelaPadrao(QtWidgets.QWidget):
     """Janela principal do padrão. Use `conteudo` (QVBoxLayout) ou `adicionar_secao()`."""
 
-    def __init__(self, marca: Marca, programa: str, versao: str, canal: atualizacao.Canal | None = None, parent=None):
+    def __init__(self, marca: Marca, programa: str, versao: str, canal: atualizacao.Canal | None = None,
+                 icone: str | Path | None = None, parent=None):
+        """`icone`: .ico do próprio programa na marca (ex.: icones/datarestore.ico); sem ele, o ícone da marca."""
         super().__init__(parent)
         self.marca = marca
         k = marca.comum
         self.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.FramelessWindowHint
                             | QtCore.Qt.WindowMinMaxButtonsHint | QtCore.Qt.WindowSystemMenuHint)
         self.setWindowTitle(programa)
-        if marca.icone.is_file():
-            self.setWindowIcon(QtGui.QIcon(str(marca.icone)))
+        arquivo_icone = Path(icone) if icone else marca.icone
+        if arquivo_icone.is_file():
+            self.setWindowIcon(QtGui.QIcon(str(arquivo_icone)))
         self.setObjectName("fundo")
         self.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
