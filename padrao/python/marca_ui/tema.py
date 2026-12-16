@@ -108,6 +108,34 @@ def folha_de_estilo(m: Marca) -> str:
     """
 
 
+def paleta(m: Marca) -> QtGui.QPalette:
+    """Paleta do Fusion nas cores da marca: caixas de marcar, listas e menus que a folha de estilo não
+    desenha seguem o tema (no escuro, sem quadrados brancos)."""
+    c = m.cores
+    P = QtGui.QPalette
+    p = QtGui.QPalette()
+    cor = QtGui.QColor
+    for papel, nome in ((P.Window, "fundo"), (P.Base, "superficie"), (P.AlternateBase, "fundo"),
+                        (P.Button, "superficie"), (P.WindowText, "texto"), (P.Text, "texto"),
+                        (P.ButtonText, "texto"), (P.Highlight, "acao"), (P.Link, "acao"),
+                        (P.Mid, "borda-campo"), (P.Midlight, "borda"), (P.Dark, "borda-campo"),
+                        (P.PlaceholderText, "texto-suave"), (P.ToolTipBase, "cabecalho")):
+        p.setColor(papel, cor(c[nome]))
+    p.setColor(P.HighlightedText, cor("#FFFFFF"))
+    p.setColor(P.ToolTipText, cor("#FFFFFF"))
+    p.setColor(P.Disabled, P.Text, cor(rgba_hex(c["texto"], c["superficie"], 0.45)))
+    p.setColor(P.Disabled, P.WindowText, cor(rgba_hex(c["texto"], c["fundo"], 0.45)))
+    p.setColor(P.Disabled, P.ButtonText, cor(rgba_hex(c["texto"], c["superficie"], 0.45)))
+    return p
+
+
+def rgba_hex(frente: str, fundo: str, alfa: float) -> str:
+    """Mistura `frente` sobre `fundo` (cor sólida, para a paleta, que não aceita transparência aqui)."""
+    f = [int(frente[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(fundo[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * alfa + y * (1 - alfa)):02X}" for x, y in zip(f, b))
+
+
 def ctrl_largura(m: Marca) -> int:
     return m.comum["controles"]["botao-largura-minima"] - 34  # QSS soma o padding horizontal (16 + 16 + borda)
 
@@ -131,6 +159,7 @@ def aplicar_tema(app: QtWidgets.QApplication, escuro: bool | None = None, marca:
     m = carregar(marca, escuro)
     carregar_fontes(m)
     app.setStyle("Fusion")
+    app.setPalette(paleta(m))
     fonte = QtGui.QFont(familia(m.fonte_interface))
     fonte.setPixelSize(m.comum["texto"]["corpo"][0])
     app.setFont(fonte)
