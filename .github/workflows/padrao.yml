@@ -15,7 +15,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python -m pip install -r padrao/python/requirements.txt pytest
-      - run: python -m pytest padrao/python/testes -q
+      - run: python -m pytest testes -q
+        working-directory: padrao/python
       - name: Capturas
         working-directory: padrao/python
         run: python capturar.py capturas-ci
