@@ -578,6 +578,13 @@ public sealed class MenuLateral : Control, IControlePadrao
     }
 
     public void Adicionar(string texto, Image? icone) { _itens.Add((texto, icone)); Invalidate(); }
+
+    /// <summary>Marca o item e mostra a seção dele (como o clique).</summary>
+    public void Selecionar(int i)
+    {
+        if (i < 0 || i >= _itens.Count || i == _ativo) return;
+        _ativo = i; Invalidate(); Escolhido?.Invoke(i);
+    }
     public void AplicarTema() => Invalidate();
 
     private Rectangle Item(int i)
