@@ -1,9 +1,12 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Shell;
@@ -25,6 +28,7 @@ namespace MarcaUi;
 /// j.Show();
 /// </code>
 /// </summary>
+[ContentProperty(nameof(Secoes))]
 public class JanelaPadrao : Window
 {
     public Cabecalho Cabecalho { get; }
@@ -32,12 +36,27 @@ public class JanelaPadrao : Window
     public MenuLateral Menu { get; }
     public Rodape Rodape { get; }
     private readonly Grid _paginas = new();
-    private readonly List<Pagina> _secoes = new();
     private readonly Border _raiz;
+    private Pagina? _conteudo;
+    private bool _conteudoNoMenu;
+    private int _atual;
+    private readonly List<Secao> _pendentes = new();
 
-    public JanelaPadrao(string programa, CanalAtualizacao? canal = null)
+    /// <summary>Seções declaradas no XAML: &lt;ui:Secao Titulo="Análise" Icone="{StaticResource …}"&gt;…&lt;/ui:Secao&gt;.</summary>
+    public ObservableCollection<Secao> Secoes { get; } = new();
+
+    /// <summary>Seção mostrada (índice no menu lateral).</summary>
+    public event Action<int>? SecaoMudou;
+
+    public JanelaPadrao(string programa, CanalAtualizacao? canal = null) : this()
     {
-        Title = programa;
+        Programa = programa;
+        Canal = canal;
+    }
+
+    /// <summary>Para usar como raiz de XAML: defina Programa (e Canal no construtor do código).</summary>
+    public JanelaPadrao()
+    {
         // sem Icon: o WPF usa o ícone do próprio .exe (ApplicationIcon, um por programa e marca)
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         UseLayoutRounding = true;
@@ -65,8 +84,8 @@ public class JanelaPadrao : Window
         SetResourceReference(FontFamilyProperty, "Marca.FonteInterface");
         SetResourceReference(FontSizeProperty, "Marca.Tam.corpo");
 
-        Cabecalho = new Cabecalho(this, programa);
-        FaixaAtualizacao = new FaixaAtualizacao(programa, canal);
+        Cabecalho = new Cabecalho(this);
+        FaixaAtualizacao = new FaixaAtualizacao();
         Menu = new MenuLateral { Visibility = Visibility.Collapsed };
         Rodape = new Rodape();
         Menu.Escolhido += MostrarSecao;
@@ -87,43 +106,110 @@ public class JanelaPadrao : Window
         _raiz = new Border { Child = corpo };
         Content = _raiz;
 
-        Conteudo = NovaPagina();
+        Secoes.CollectionChanged += (_, e) =>
+        {
+            if (e.Action != NotifyCollectionChangedAction.Add || e.NewItems is null)
+                throw new NotSupportedException("Seções só podem ser acrescentadas.");
+            foreach (Secao s in e.NewItems)
+                if (_carregando) _pendentes.Add(s); else AdicionarSecao(s); // no XAML, monta quando terminar de carregar
+        };
         StateChanged += (_, _) => AjustarMaximizada();
         Tema.Mudou += AplicarModoEscuro;
     }
 
-    /// <summary>Página única (ou a primeira seção). Margem 24, cartões empilhados com 16 entre eles.</summary>
-    public Pagina Conteudo { get; }
+    private bool _carregando;
 
-    private Pagina NovaPagina()
+    public override void BeginInit() { _carregando = true; base.BeginInit(); }
+
+    public override void EndInit()
     {
-        var pagina = new Pagina();
-        var rolagem = new ScrollViewer
+        _carregando = false;
+        foreach (var s in _pendentes) AdicionarSecao(s);
+        _pendentes.Clear();
+        base.EndInit();
+    }
+
+    /// <summary>Nome do programa: título da janela, cabeçalho e faixa de atualização.</summary>
+    public string Programa
+    {
+        get => Title;
+        set { Title = value; Cabecalho.Programa = value; FaixaAtualizacao.Programa = value; }
+    }
+
+    /// <summary>Canal de atualização automática (CanalAtualizacao.DaCompilacao). Sem canal, a faixa não consulta nada.</summary>
+    public CanalAtualizacao? Canal
+    {
+        get => FaixaAtualizacao.Canal;
+        set => FaixaAtualizacao.Canal = value;
+    }
+
+    /// <summary>Página única (ou a primeira seção). Margem 24, cartões empilhados com 16 entre eles.</summary>
+    public Pagina Conteudo => _conteudo ??= (Pagina)Hospedar(new Pagina(), true);
+
+    private UIElement Hospedar(UIElement conteudo, bool rolagem)
+    {
+        UIElement hospede = conteudo;
+        if (rolagem)
         {
-            Content = pagina,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            Focusable = false,
-            Visibility = _secoes.Count == 0 ? Visibility.Visible : Visibility.Collapsed,
-        };
-        _paginas.Children.Add(rolagem);
-        _secoes.Add(pagina);
-        return pagina;
+            if (conteudo is not Pagina)
+                conteudo = new Border { Child = conteudo, Margin = new Pagina().Margin };
+            hospede = new ScrollViewer
+            {
+                Content = conteudo,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Focusable = false,
+            };
+        }
+        hospede.Visibility = _paginas.Children.Count == _atual ? Visibility.Visible : Visibility.Collapsed;
+        _paginas.Children.Add(hospede);
+        return conteudo is Border { Child: Pagina p } ? p : conteudo;
     }
 
     /// <summary>Mais uma seção no menu lateral; o menu aparece a partir da segunda.</summary>
-    public Pagina AdicionarSecao(string texto, Geometry? icone = null)
+    public Pagina AdicionarSecao(string texto, object? icone = null)
     {
-        var pagina = Menu.Quantidade == 0 ? Conteudo : NovaPagina();
+        Pagina pagina;
+        if (_conteudo != null && !_conteudoNoMenu) pagina = _conteudo; // a página única vira a primeira seção
+        else
+        {
+            pagina = new Pagina();
+            Hospedar(pagina, true);
+            _conteudo ??= pagina;
+        }
+        _conteudoNoMenu = true;
         Menu.Adicionar(texto, icone);
         Menu.Visibility = Menu.Quantidade >= 2 ? Visibility.Visible : Visibility.Collapsed;
         return pagina;
     }
 
+    /// <summary>
+    /// Seção com conteúdo próprio. Com rolagem (padrão), o conteúdo ganha a margem 24 e rola na vertical;
+    /// sem rolagem, ocupa a área toda e cuida das próprias margens.
+    /// </summary>
+    public void AdicionarSecao(Secao secao)
+    {
+        if (_conteudo != null && !_conteudoNoMenu)
+            throw new InvalidOperationException("Use Conteudo ou seções, não os dois.");
+        _conteudoNoMenu = true;
+        Hospedar(secao.Conteudo ?? new Pagina(), secao.Rolagem);
+        Menu.Adicionar(secao.Titulo, secao.Icone);
+        Menu.Visibility = Menu.Quantidade >= 2 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Índice da seção mostrada; mudar aqui também marca o item no menu lateral.</summary>
+    public int SecaoAtual
+    {
+        get => _atual;
+        set => Menu.Selecionar(value);
+    }
+
     private void MostrarSecao(int i)
     {
+        _atual = i;
         for (int k = 0; k < _paginas.Children.Count; k++)
             _paginas.Children[k].Visibility = k == i ? Visibility.Visible : Visibility.Collapsed;
+        SecaoMudou?.Invoke(i);
     }
 
     // ------------------------------------------------------------------ moldura
@@ -219,20 +305,41 @@ public class Pilha : StackPanel
     }
 }
 
-/// <summary>Cartão do padrão: superfície, borda de 1 px, raio da marca, padding 20; título opcional em rótulo de seção.</summary>
+/// <summary>
+/// Cartão do padrão: superfície, borda de 1 px, raio da marca, padding 20; título opcional em rótulo de seção.
+/// No XAML: &lt;ui:Cartao Titulo="Entrada"&gt; controles de cima para baixo &lt;/ui:Cartao&gt;.
+/// </summary>
+[ContentProperty(nameof(Filhos))]
 public sealed class Cartao : Border
 {
     public Pilha Itens { get; } = new();
-    public TextBlock? Titulo { get; }
+    private TextBlock? _titulo;
 
-    public Cartao(string titulo = "")
+    public Cartao() : this("") { }
+
+    public Cartao(string titulo)
     {
         SetResourceReference(StyleProperty, "Marca.Cartao");
         Child = Itens;
-        if (titulo.Length > 0)
+        Titulo = titulo;
+    }
+
+    /// <summary>Controles do cartão (o título, se houver, fica fora desta lista).</summary>
+    public UIElementCollection Filhos => Itens.Children;
+
+    /// <summary>Título em rótulo de seção (maiúsculas). Vazio: sem título.</summary>
+    public string Titulo
+    {
+        get => _titulo?.Text ?? "";
+        set
         {
-            Titulo = new TextBlock { Text = titulo.ToUpperInvariant() }.Estilo("Marca.RotuloSecao");
-            Itens.Children.Add(Titulo);
+            if (string.IsNullOrEmpty(value)) { if (_titulo != null) Itens.Children.Remove(_titulo); _titulo = null; return; }
+            if (_titulo is null)
+            {
+                _titulo = new TextBlock().Estilo("Marca.RotuloSecao");
+                Itens.Children.Insert(0, _titulo);
+            }
+            _titulo.Text = value.ToUpperInvariant();
         }
     }
 
@@ -244,13 +351,50 @@ public sealed class Cartao : Border
     }
 }
 
-/// <summary>Formulário do padrão: coluna de rótulos de 150 px, 12 px entre linhas, campo ocupa o resto.</summary>
+/// <summary>
+/// Formulário do padrão: coluna de rótulos de 150 px, 12 px entre linhas, campo ocupa o resto.
+/// No código: new Formulario().Linha("Pasta", caixa, botao). No XAML:
+/// <code>
+/// &lt;ui:Formulario&gt;
+///   &lt;ui:LinhaFormulario Rotulo="Pasta de origem"&gt;&lt;TextBox x:Name="Origem" /&gt;&lt;ui:LinhaFormulario.Botao&gt;&lt;Button Content="Escolher…" /&gt;&lt;/ui:LinhaFormulario.Botao&gt;&lt;/ui:LinhaFormulario&gt;
+/// &lt;/ui:Formulario&gt;
+/// </code>
+/// </summary>
+[ContentProperty(nameof(Linhas))]
 public sealed class Formulario : Grid
 {
+    /// <summary>Linhas declaradas no XAML (montadas quando o formulário termina de carregar).</summary>
+    public ObservableCollection<LinhaFormulario> Linhas { get; } = new();
+    private readonly List<LinhaFormulario> _pendentes = new();
+
     public Formulario()
     {
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Padrao.Num("formulario", "coluna-de-rotulos")) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Linhas.CollectionChanged += (_, e) =>
+        {
+            if (e.NewItems is null) return;
+            foreach (LinhaFormulario l in e.NewItems)
+                if (_carregando) _pendentes.Add(l); else Montar(l);
+        };
+    }
+
+    private bool _carregando;
+
+    public override void BeginInit() { _carregando = true; base.BeginInit(); }
+
+    public override void EndInit()
+    {
+        _carregando = false;
+        foreach (var l in _pendentes) Montar(l);
+        _pendentes.Clear();
+        base.EndInit();
+    }
+
+    private void Montar(LinhaFormulario l)
+    {
+        if (l.Campo is not FrameworkElement campo) throw new InvalidOperationException($"Linha \"{l.Rotulo}\" sem campo.");
+        Linha(l.Rotulo, campo, l.Botao);
     }
 
     public Formulario Linha(string rotulo, FrameworkElement campo, Button? botao = null)
@@ -282,9 +426,20 @@ public sealed class Formulario : Grid
     }
 }
 
+/// <summary>Uma linha do <see cref="Formulario"/> no XAML: rótulo, campo (conteúdo) e botão opcional à direita.</summary>
+[ContentProperty(nameof(Campo))]
+public sealed class LinhaFormulario
+{
+    public string Rotulo { get; set; } = "";
+    public UIElement? Campo { get; set; }
+    public Button? Botao { get; set; }
+}
+
 /// <summary>Fileira de botões alinhada à direita, 10 entre eles, principal por último.</summary>
 public sealed class Botoes : StackPanel
 {
+    public Botoes() : this(Array.Empty<Button>()) { }
+
     public Botoes(params Button[] botoes)
     {
         Orientation = Orientation.Horizontal;
@@ -331,8 +486,12 @@ public sealed class Cabecalho : Border
 {
     private readonly StackPanel _extras = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _max;
+    private readonly TextBlock _nome;
 
-    public Cabecalho(Window janela, string programa)
+    /// <summary>Nome do programa, à direita do logotipo.</summary>
+    public string Programa { get => _nome.Text; set => _nome.Text = value; }
+
+    public Cabecalho(Window janela)
     {
         Height = Padrao.Num("cabecalho", "altura");
         SetResourceReference(BackgroundProperty, "Marca.cabecalho");
@@ -358,7 +517,7 @@ public sealed class Cabecalho : Border
         var traco = new Rectangle { Width = 1, Height = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
         traco.SetResourceReference(Shape.FillProperty, "Marca.cabecalho-traco");
         esquerda.Children.Add(traco);
-        var nome = new TextBlock { Text = programa, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap }.Estilo("Marca.Rotulo");
+        var nome = _nome = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap }.Estilo("Marca.Rotulo");
         nome.SetResourceReference(TextBlock.ForegroundProperty, "Marca.texto-cabecalho");
         esquerda.Children.Add(nome);
 
@@ -454,17 +613,27 @@ public sealed class MenuLateral : Border
         Child = _itens;
     }
 
-    public void Adicionar(string texto, Geometry? icone)
+    /// <summary>Ícone: Geometry desenhada numa grade de 20 × 20 (traço na cor do texto do item) ou ImageSource.</summary>
+    public void Adicionar(string texto, object? icone)
     {
         int indice = _itens.Children.Count;
         object conteudo = texto;
-        if (icone != null)
+        double tam = Padrao.Num("menu-lateral", "icone");
+        FrameworkElement? desenho = icone switch
         {
-            double tam = Padrao.Num("menu-lateral", "icone");
-            var p = new Path { Data = icone, Width = tam, Height = tam, Stretch = Stretch.Uniform, StrokeThickness = 1.6, Margin = new Thickness(0, 0, 12, 0) };
-            p.SetBinding(Shape.StrokeProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(RadioButton), 1) });
+            Geometry g => new Path { Data = g, Stretch = Stretch.None, StrokeThickness = 1.5, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round },
+            ImageSource img => new Image { Source = img, Stretch = Stretch.Uniform },
+            null => null,
+            _ => throw new ArgumentException("Ícone do menu: Geometry ou ImageSource.", nameof(icone)),
+        };
+        if (desenho != null)
+        {
+            desenho.Width = tam; desenho.Height = tam;
+            desenho.Margin = new Thickness(0, 0, 12, 0);
+            if (desenho is Path p)
+                p.SetBinding(Shape.StrokeProperty, new System.Windows.Data.Binding("Foreground") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(RadioButton), 1) });
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
-            sp.Children.Add(p);
+            sp.Children.Add(desenho);
             sp.Children.Add(new TextBlock { Text = texto, VerticalAlignment = VerticalAlignment.Center });
             conteudo = sp;
         }
@@ -472,4 +641,32 @@ public sealed class MenuLateral : Border
         item.Checked += (_, _) => Escolhido?.Invoke(indice);
         _itens.Children.Add(item);
     }
+
+    /// <summary>Marca o item (e mostra a seção dele).</summary>
+    public void Selecionar(int indice)
+    {
+        if (indice >= 0 && indice < _itens.Children.Count) ((RadioButton)_itens.Children[indice]).IsChecked = true;
+    }
+}
+
+/// <summary>
+/// Seção declarada no XAML da janela:
+/// <code>
+/// &lt;ui:JanelaPadrao x:Class="…" Programa="NexoVideo"&gt;
+///   &lt;ui:Secao Titulo="Análise" Icone="{StaticResource Icone.Analise}"&gt; … &lt;/ui:Secao&gt;
+/// &lt;/ui:JanelaPadrao&gt;
+/// </code>
+/// </summary>
+[ContentProperty(nameof(Conteudo))]
+public sealed class Secao
+{
+    public string Titulo { get; set; } = "";
+
+    /// <summary>Geometry (desenho de traço, recomendado) ou ImageSource.</summary>
+    public object? Icone { get; set; }
+
+    public UIElement? Conteudo { get; set; }
+
+    /// <summary>True: margem 24 e rolagem vertical. False: o conteúdo ocupa a área toda e cuida das margens.</summary>
+    public bool Rolagem { get; set; } = true;
 }

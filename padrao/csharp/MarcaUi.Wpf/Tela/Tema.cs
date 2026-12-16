@@ -16,7 +16,7 @@ namespace MarcaUi;
 /// <list type="bullet">
 /// <item>Pincéis: Marca.cabecalho, Marca.fundo, Marca.superficie, Marca.borda, Marca.borda-campo, Marca.texto, Marca.texto-suave,
 /// Marca.acao, Marca.acao-hover, Marca.destaque, Marca.erro, Marca.sucesso, Marca.aviso, Marca.degrade,
-/// Marca.acao-suave, Marca.selecao, Marca.faixa, Marca.texto-cabecalho, Marca.texto-cabecalho-suave, Marca.texto-log.</item>
+/// Marca.acao-suave, Marca.sucesso-suave, Marca.erro-suave, Marca.aviso-suave (fundos de selos), Marca.selecao, Marca.faixa, Marca.texto-cabecalho, Marca.texto-cabecalho-suave, Marca.texto-log.</item>
 /// <item>Cores (Color) com o mesmo nome e prefixo Marca.Cor. (ex.: Marca.Cor.acao).</item>
 /// <item>Fontes: Marca.FonteInterface, Marca.FonteTitulos, Marca.FonteMono. Tamanhos: Marca.Tam.corpo, Marca.Tam.titulo-pagina…</item>
 /// <item>Raios: Marca.RaioControle, Marca.RaioCartao, Marca.RaioDialogo. Sombra: Marca.SombraCartao (null na Nexotool).</item>
@@ -129,6 +129,7 @@ public static class Tema
     {
         foreach (var (nome, cor) in Marca.Cores) Pincel(nome, Converter(cor));
         Pincel("acao-suave", Misturar(C("acao"), C("superficie"), 0.88));
+        foreach (var n in new[] { "sucesso", "erro", "aviso" }) Pincel(n + "-suave", Misturar(C(n), C("superficie"), Marca.Escuro ? 0.80 : 0.88));
         Pincel("selecao", Misturar(C("acao"), C("superficie"), 0.82));
         Pincel("faixa", Misturar(C("acao"), C("fundo"), 0.90));
         Pincel("erro-hover", Misturar(C("erro"), Colors.Black, 0.10));
@@ -154,6 +155,7 @@ public static class Tema
         Valores["Marca.RaioCartao"] = new CornerRadius(Marca.RaioCartao);
         Valores["Marca.RaioDialogo"] = new CornerRadius(Marca.RaioDialogo);
         Valores["Marca.RaioProgresso"] = new CornerRadius(Padrao.Num("barra-de-progresso", "raio"));
+        Valores["Marca.ColunaRotulos"] = new GridLength(Padrao.Num("formulario", "coluna-de-rotulos"));
         Valores["Marca.AlturaControle"] = Padrao.Num("controles", "altura");
         Valores["Marca.BotaoLarguraMinima"] = Padrao.Num("controles", "botao-largura-minima");
         Valores["Marca.AlturaProgresso"] = Padrao.Num("barra-de-progresso", "altura");

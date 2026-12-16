@@ -11,8 +11,11 @@ namespace MarcaUi;
 /// </summary>
 public sealed class FaixaAtualizacao : Border
 {
-    private readonly string _programa;
-    private readonly CanalAtualizacao? _canal;
+    /// <summary>Nome do programa na mensagem da faixa.</summary>
+    public string Programa { get; set; } = "";
+
+    /// <summary>Canal de atualização; sem canal, nada é consultado.</summary>
+    public CanalAtualizacao? Canal { get; set; }
     private readonly TextBlock _mensagem = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap };
     private readonly ProgressBar _barra = new() { Width = 160, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
     private readonly Button _atualizar = Ext.Botao("Atualizar agora", "primario");
@@ -23,9 +26,9 @@ public sealed class FaixaAtualizacao : Border
     private Version? _dispensada;
     private CancellationTokenSource? _baixando;
 
-    public FaixaAtualizacao(string programa, CanalAtualizacao? canal)
+    public FaixaAtualizacao(string programa = "", CanalAtualizacao? canal = null)
     {
-        _programa = programa; _canal = canal;
+        Programa = programa; Canal = canal;
         Height = Padrao.Num("faixa-de-atualizacao", "altura");
         Visibility = Visibility.Collapsed;
         double m = Padrao.Item(1, "conteudo", "margem");
@@ -64,7 +67,7 @@ public sealed class FaixaAtualizacao : Border
     {
         Loaded -= Iniciar;
 #if !DEBUG
-        if (_canal is null) return;
+        if (Canal is null) return;
         Atualizacao.LimparVersaoAnterior();
         var primeira = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         primeira.Tick += async (_, _) => { primeira.Stop(); await VerificarAsync(); _timer.Start(); };
@@ -74,9 +77,9 @@ public sealed class FaixaAtualizacao : Border
 
     public async Task VerificarAsync()
     {
-        if (_canal is null || _baixando != null) return;
+        if (Canal is null || _baixando != null) return;
         VersaoNova? v;
-        try { v = await Atualizacao.VerificarAsync(_canal, Atualizacao.VersaoAtual); }
+        try { v = await Atualizacao.VerificarAsync(Canal, Atualizacao.VersaoAtual); }
         catch { return; } // sem internet, servidor fora etc.: tenta de novo na próxima vez
         if (v is null || v.Numero == _dispensada) return;
         Mostrar(v);
@@ -86,7 +89,7 @@ public sealed class FaixaAtualizacao : Border
     public void Mostrar(VersaoNova v)
     {
         _nova = v;
-        _mensagem.Text = $"Nova versão {v.Numero.ToString(3)} do {_programa} disponível (você usa a {Atualizacao.VersaoAtual.ToString(3)}).";
+        _mensagem.Text = $"Nova versão {v.Numero.ToString(3)} do {Programa} disponível (você usa a {Atualizacao.VersaoAtual.ToString(3)}).";
         _novidades.Visibility = v.NovidadesUrl.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _atualizar.Content = "Atualizar agora";
         _depois.Visibility = Visibility.Visible;
@@ -102,7 +105,7 @@ public sealed class FaixaAtualizacao : Border
 
     private async Task AtualizarAsync()
     {
-        if (_nova is null || _canal is null) return;
+        if (_nova is null || Canal is null) return;
         if (_baixando != null) { _baixando.Cancel(); return; }
         _baixando = new CancellationTokenSource();
         _mensagem.Text = $"Baixando a versão {_nova.Numero.ToString(3)}…";
@@ -111,7 +114,7 @@ public sealed class FaixaAtualizacao : Border
         _barra.Value = 0; _barra.Visibility = Visibility.Visible;
         try
         {
-            var arquivo = await Atualizacao.BaixarAsync(_nova, _canal.Executavel, new Progress<double>(p => _barra.Value = p), _baixando.Token);
+            var arquivo = await Atualizacao.BaixarAsync(_nova, Canal.Executavel, new Progress<double>(p => _barra.Value = p), _baixando.Token);
             _mensagem.Text = "Instalando a versão nova. O programa vai fechar e abrir de novo.";
             if (Atualizacao.Aplicar(arquivo)) { Application.Current.Shutdown(); return; }
             Erro("A atualização precisa da permissão de administrador.");
