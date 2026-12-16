@@ -9,7 +9,7 @@ using System.Windows.Threading;
 namespace MarcaUi.Exemplo;
 
 /// <summary>
-/// Janela de exemplo do padrão em WPF. "--captura arquivo.png [claro|escuro]" salva a imagem e fecha (usado no CI).
+/// Janela de exemplo do padrão em WPF. "--captura arquivo.png [claro|escuro] [licenca]" salva a imagem e fecha (usado no CI).
 /// Compilar cada marca: dotnet run -p:Marca=datarestore
 /// </summary>
 internal static class Program
@@ -34,6 +34,8 @@ internal static class Program
         if (args.Contains("claro")) Tema.Definir(Tema.Modo.Claro);
         if (args.Contains("escuro")) Tema.Definir(Tema.Modo.Escuro);
         var janela = Montar();
+        // "licenca": mostra o painel de licença do site (só aparece na compilação Nexotool)
+        if (args.Contains("licenca")) janela.ExigirLicenca("exemplo");
         if (i >= 0 && i + 1 < args.Length)
         {
             var arquivo = args[i + 1];

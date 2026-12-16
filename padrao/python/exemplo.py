@@ -1,4 +1,4 @@
-"""Janela de exemplo do padrão. `MARCA=datarestore python exemplo.py escuro`"""
+"""Janela de exemplo do padrão. `MARCA=datarestore python exemplo.py escuro [licenca]`"""
 import sys
 
 from PyQt5 import QtWidgets
@@ -6,7 +6,7 @@ from PyQt5 import QtWidgets
 from marca_ui import Cartao, Formulario, JanelaPadrao, aplicar_tema
 
 
-def montar(escuro=None, marca=None):
+def montar(escuro=None, marca=None, com_licenca=False):
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication(sys.argv)
     m = aplicar_tema(app, escuro=escuro, marca=marca)
     j = JanelaPadrao(m, programa="Programa de Exemplo", versao="1.3.2")
@@ -51,11 +51,13 @@ def montar(escuro=None, marca=None):
     j.faixa_atualizacao.show()
     j.rodape.status.setText("Verificando arquivos…")
     j.rodape.conta.setText("Licença ativa")
+    if com_licenca:
+        j.exigir_licenca("exemplo")  # só aparece na marca Nexotool
     return app, j
 
 
 if __name__ == "__main__":
     escuro = True if "escuro" in sys.argv else (False if "claro" in sys.argv else None)
-    app, janela = montar(escuro)
+    app, janela = montar(escuro, com_licenca="licenca" in sys.argv)
     janela.show()
     sys.exit(app.exec_())

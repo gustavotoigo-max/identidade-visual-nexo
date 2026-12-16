@@ -79,8 +79,15 @@ A `FaixaAtualizacao` já vem na janela e só consulta no Release: 3 s depois de 
 Nexotool: manifesto assinado (Ed25519) do site. Datarestore: releases públicos `vX.Y.Z` do repositório de
 downloads, com `<Executavel>-Setup.exe`. O SHA-256 é sempre conferido antes de executar.
 
+## Licença (só na marca Nexotool)
+
+`janela.ExigirLicenca("<produto>")` antes de mostrar a janela (WinForms e WPF). Na Nexotool, um painel cobre o menu e
+as páginas até a conta do site ter licença ativa: login pelo navegador com código, sessão única no servidor NPAPcore,
+sinal de vida (`Nucleo/Licenca`, portado do FbRecovery). Na Datarestore não faz nada. Antes de uma operação protegida,
+confira `janela.LicencaLiberada`. O exemplo mostra o painel com o argumento `licenca`.
+
 ## Conferir
 
 O workflow `.github/workflows/padrao.yml` roda os testes, compila as duas marcas com avisos como erro e publica as
-capturas das janelas de exemplo WinForms e WPF (claro e escuro) como artefato.
+capturas das janelas de exemplo WinForms e WPF (claro, escuro e o painel de licença) como artefato.
 Cada marca compila em pastas próprias (`bin\<marca>`, `obj\<marca>`), então dá para compilar uma depois da outra sem limpar.

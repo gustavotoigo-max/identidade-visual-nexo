@@ -133,6 +133,8 @@ public static class Tema
     public static Font TituloPagina => F(Marca.FonteTitulos, Px("titulo-pagina"), true);
     public static Font TituloDialogo => F(Marca.FonteTitulos, Px("titulo-dialogo"), true);
     public static Font Mono => F(Marca.FonteMono, Padrao.Num("log", "tamanho"), false);
+    /// <summary>Código de login em destaque (painel de licença).</summary>
+    public static Font Codigo => F(Marca.FonteMono, 26, true);
 
     // ------------------------------------------------------------------ aplicar
     [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] private static extern int SetWindowTheme(IntPtr hwnd, string? app, string? idList);

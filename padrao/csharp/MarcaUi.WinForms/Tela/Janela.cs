@@ -27,12 +27,15 @@ public class JanelaPadrao : Form
     public FaixaAtualizacao FaixaAtualizacao { get; }
     public MenuLateral Menu { get; }
     public Rodape Rodape { get; }
+    public string Programa { get; }
+    private PainelLicenca? _licenca;
     private readonly Panel _paginas = new() { Dock = DockStyle.Fill };
     private readonly List<Panel> _secoes = new();
 
     public JanelaPadrao(string programa, CanalAtualizacao? canal = null)
     {
         Text = programa;
+        Programa = programa;
         AutoScaleMode = AutoScaleMode.Dpi;
         DoubleBuffered = true;
         StartPosition = FormStartPosition.CenterScreen;
@@ -92,9 +95,31 @@ public class JanelaPadrao : Form
     {
         var pagina = Menu.Quantidade == 0 ? Conteudo : NovaPagina();
         Menu.Adicionar(texto, icone);
-        Menu.Visible = Menu.Quantidade >= 2;
+        AtualizarMenu();
         return pagina;
     }
+
+    private void AtualizarMenu() => Menu.Visible = Menu.Quantidade >= 2 && _licenca is not { Visible: true };
+
+    /// <summary>
+    /// Só na versão Nexotool: cobre o menu e as páginas até a licença do site ficar ativa (login pelo navegador,
+    /// licença liberada por cupom). Na Datarestore não faz nada. Chame antes de mostrar a janela.
+    /// </summary>
+    public void ExigirLicenca(string produtoId)
+    {
+        if (!Licenca.Licenciamento.Exigida || _licenca != null) return;
+        _licenca = new PainelLicenca(this, produtoId, Programa);
+        _licenca.VisibleChanged += (_, _) => AtualizarMenu();
+        Controls.Add(_licenca);
+        _licenca.BringToFront(); // encaixa por último no Dock: ocupa o lugar do menu e das páginas
+        AtualizarMenu();
+    }
+
+    /// <summary>Licença liberada agora (sempre true na Datarestore). Confira antes de operações protegidas.</summary>
+    public bool LicencaLiberada => _licenca is null || _licenca.Guarda.IsAuthorized;
+
+    /// <summary>Guarda de licença (null na Datarestore ou antes de <see cref="ExigirLicenca"/>).</summary>
+    public Licenca.LicenseGuard? GuardaLicenca => _licenca?.Guarda;
 
     private void MostrarSecao(int i)
     {

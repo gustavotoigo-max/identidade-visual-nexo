@@ -54,10 +54,17 @@ Datarestore: releases públicos `vX.Y.Z` do repositório de downloads, com
 `<Executavel>-Setup.exe` (e opcionalmente `<Executavel>.exe`). O SHA-256 é sempre conferido
 antes de executar.
 
+## Licença (só na marca Nexotool)
+
+`janela.exigir_licenca("<produto>")` antes de `show()`. Na Nexotool, um painel cobre o menu e as
+páginas até a conta do site ter licença ativa (login pelo navegador com código, sessão única no
+servidor NPAPcore, sinal de vida). Na Datarestore não faz nada. Antes de uma operação protegida,
+confira `janela.licenca_liberada`. Regras e textos iguais aos das bibliotecas C# (`marca_ui/licenca.py`).
+
 ## Conferir
 
 ```
-python exemplo.py                 # MARCA=datarestore para a outra marca; "escuro" ou "claro"
+python exemplo.py                 # MARCA=datarestore para a outra marca; "escuro" ou "claro"; "licenca"
 QT_QPA_PLATFORM=offscreen python capturar.py capturas
 python -m pytest testes
 ```

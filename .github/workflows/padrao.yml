@@ -37,14 +37,18 @@ jobs:
           foreach ($marca in "nexotool", "datarestore") {
             dotnet build padrao/csharp/MarcaUi.Exemplo -c Release -p:Marca=$marca -o "saida/$marca" -warnaserror
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            foreach ($tema in "claro", "escuro") {
-              $p = Start-Process "saida/$marca/ProgramaExemplo.exe" -ArgumentList "--captura", "$PWD/capturas-ci/winforms-$marca-$tema.png", $tema -PassThru
+            foreach ($tema in "claro", "escuro", "licenca") {
+              $extra = if ($tema -eq "licenca") { @("claro", "licenca") } else { @($tema) }
+              $argv = @("--captura", "$PWD/capturas-ci/winforms-$marca-$tema.png") + $extra
+              $p = Start-Process "saida/$marca/ProgramaExemplo.exe" -ArgumentList $argv -PassThru
               if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela de exemplo não fechou" }
             }
             dotnet build padrao/csharp/MarcaUi.Wpf.Exemplo -c Release -p:Marca=$marca -o "saida-wpf/$marca" -warnaserror
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            foreach ($tema in "claro", "escuro") {
-              $p = Start-Process "saida-wpf/$marca/ProgramaExemploWpf.exe" -ArgumentList "--captura", "$PWD/capturas-ci/wpf-$marca-$tema.png", $tema -PassThru
+            foreach ($tema in "claro", "escuro", "licenca") {
+              $extra = if ($tema -eq "licenca") { @("claro", "licenca") } else { @($tema) }
+              $argv = @("--captura", "$PWD/capturas-ci/wpf-$marca-$tema.png") + $extra
+              $p = Start-Process "saida-wpf/$marca/ProgramaExemploWpf.exe" -ArgumentList $argv -PassThru
               if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela de exemplo WPF não fechou" }
               if (Test-Path "capturas-ci/wpf-$marca-$tema.png.erro.txt") { Get-Content "capturas-ci/wpf-$marca-$tema.png.erro.txt" }
               if (-not (Test-Path "capturas-ci/wpf-$marca-$tema.png")) { throw "a janela de exemplo WPF não gerou a captura ($marca, $tema)" }
