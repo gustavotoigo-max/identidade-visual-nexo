@@ -14,7 +14,7 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
     public LicenseGuard Guarda { get; }
     private readonly JanelaPadrao _janela;
     private readonly string _programa;
-    private readonly Cartao _cartao = new();
+    private readonly CartaoLicenca _cartao = new();
     private readonly Label _titulo = new() { Tag = "tituloDialogo", AutoSize = true };
     private readonly Label _texto = new() { AutoSize = true };
     private readonly CaixaCodigo _caixaCodigo = new() { Visible = false };
@@ -25,6 +25,7 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
     private DeviceCodeInfo? _pedido;
     private CancellationTokenSource? _espera;
     private Action? _acaoPrincipal, _acaoSecundaria;
+    private bool _mostraCodigo, _mostraSituacao;
 
     public PainelLicenca(JanelaPadrao janela, string produtoId, string programa)
     {
@@ -43,6 +44,9 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
         direita.Controls.Add(_principal);
         direita.Controls.Add(_secundario);
         var botoes = new Panel { Height = Padrao.Int("controles", "altura"), Margin = Padding.Empty };
+        _cartao.Titulo_ = _titulo; _cartao.Botoes = botoes; _cartao.Codigo = _caixaCodigo;
+        // Control.Visible é falso enquanto a janela não aparece: os espaços usam o que o painel pediu
+        _cartao.Visivel = c => c == _caixaCodigo ? _mostraCodigo : c == _situacao ? _mostraSituacao : true;
         botoes.Controls.Add(_link);
         botoes.Controls.Add(direita);
 
@@ -80,15 +84,23 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
         _principal.Visible = principal is not null;
         _secundario.Text = secundario ?? ""; _acaoSecundaria = acaoSecundaria;
         _secundario.Visible = secundario is not null;
-        _caixaCodigo.Visible = false;
-        _situacao.Text = "";
-        _situacao.Visible = false;
+        MostrarCodigo(false);
+        Situacao("");
     }
 
     private void Situacao(string texto)
     {
         _situacao.Text = texto;
-        _situacao.Visible = texto.Length > 0;
+        _mostraSituacao = texto.Length > 0;
+        _situacao.Visible = _mostraSituacao;
+        _cartao.PerformLayout();
+    }
+
+    private void MostrarCodigo(bool sim)
+    {
+        _mostraCodigo = sim;
+        _caixaCodigo.Visible = sim;
+        _cartao.PerformLayout();
     }
 
     private void Conectando(string texto)
@@ -162,7 +174,7 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
             "Abrir o site de novo", () => Licenciamento.AbrirNoNavegador(pedido.VerificationUriComplete),
             "Copiar código", () => { try { Clipboard.SetText(pedido.UserCode); Situacao("Código copiado."); } catch { } });
         _caixaCodigo.Text = pedido.UserCode;
-        _caixaCodigo.Visible = true;
+        MostrarCodigo(true);
         Situacao("Aguardando a confirmação no site…");
         Licenciamento.AbrirNoNavegador(pedido.VerificationUriComplete);
         _espera = new CancellationTokenSource();
@@ -171,6 +183,29 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
         catch (OperationCanceledException) { return; }
         finally { _pedido = null; _espera?.Dispose(); _espera = null; }
         Mostrar(st);
+    }
+
+    /// <summary>Espaços iguais aos do painel WPF: título → texto 8, antes do código 16, antes dos botões 20, demais 12.</summary>
+    private sealed class CartaoLicenca : Cartao
+    {
+        public Control? Titulo_, Botoes, Codigo;
+        public Func<Control, bool> Visivel = _ => true;
+
+        protected override int Espaco(Control c)
+        {
+            if (c == Titulo_) return 8;
+            Control? proximo = null;
+            for (int i = Controls.GetChildIndex(c) + 1; i < Controls.Count; i++)
+                if (Visivel(Controls[i])) { proximo = Controls[i]; break; }
+            return proximo == Botoes ? 20 : proximo == Codigo ? 16 : 12;
+        }
+
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            // a visibilidade muda os espaços: recalcula as margens antes de posicionar
+            foreach (Control c in Controls) c.Margin = new Padding(0, 0, 0, Controls.GetChildIndex(c) == Controls.Count - 1 ? 0 : Espaco(c));
+            base.OnLayout(e);
+        }
     }
 
     /// <summary>Código do login em destaque: fundo ação-suave, raio de controle, fonte mono 26/600.</summary>

@@ -465,7 +465,8 @@ class PainelLicenca(QtWidgets.QWidget):
         self._esp_codigo = QtWidgets.QSpacerItem(0, 16)
         cl.addItem(self._esp_codigo)
         cl.addWidget(self._codigo)
-        cl.addSpacing(12)
+        self._esp_situacao = QtWidgets.QSpacerItem(0, 12)
+        cl.addItem(self._esp_situacao)
         cl.addWidget(self._situacao)
         cl.addSpacing(20)
         cl.addLayout(botoes)
@@ -501,16 +502,19 @@ class PainelLicenca(QtWidgets.QWidget):
         self._secundario.setVisible(secundario is not None)
         self._acao_secundaria = acao_secundaria
         self._mostrar_codigo(False)
-        self._situacao.setText("")
-        self._situacao.hide()
+        self._aviso("")
 
     def _mostrar_codigo(self, sim: bool):
         self._codigo.setVisible(sim)
         self._esp_codigo.changeSize(0, 16 if sim else 0)
+        self._codigo.parentWidget().layout().invalidate()
 
     def _aviso(self, texto: str):
+        """Linha de situação; vazia, some junto com o espaço de 12 antes dela."""
         self._situacao.setText(texto)
         self._situacao.setVisible(bool(texto))
+        self._esp_situacao.changeSize(0, 12 if texto else 0)
+        self._situacao.parentWidget().layout().invalidate()
 
     def _conectando(self, texto: str):
         self._estado(f"{self._programa} · conta Nexotool", texto)
