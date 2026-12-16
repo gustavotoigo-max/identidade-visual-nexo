@@ -1,0 +1,63 @@
+# marca_ui · padrão de janela em PyQt5 (Nexotool e Datarestore)
+
+Implementa o [`PADRAO-DE-JANELA.md`](../PADRAO-DE-JANELA.md) para programas Python. Um código,
+duas marcas: a marca é escolhida na compilação e muda só cores, fontes, raios, sombra,
+logotipo e ícone.
+
+| Nexotool | Datarestore |
+|---|---|
+| ![](capturas/exemplo-nexotool-claro.png) | ![](capturas/exemplo-datarestore-claro.png) |
+| ![](capturas/exemplo-nexotool-escuro.png) | ![](capturas/exemplo-datarestore-escuro.png) |
+
+## Usar
+
+Copie a pasta `marca_ui/` para o projeto (ela leva o `padrao-janela.json`, os logotipos,
+os ícones e as fontes) e instale `requirements.txt`.
+
+```python
+from marca_ui import Canal, Cartao, Formulario, JanelaPadrao, aplicar_tema
+
+app = QtWidgets.QApplication(sys.argv)
+marca = aplicar_tema(app)                     # segue o tema do Windows (claro/escuro)
+canal = Canal.da_marca(marca.id, "GeradorListagem", "gustavotoigo-max/GeradorListagem-download")
+janela = JanelaPadrao(marca, programa="Gerador de Listagem", versao=VERSAO, canal=canal)
+janela.titulo_pagina("Gerar listagem", "Escolha a pasta e o destino.")
+entrada = Cartao(marca, "Entrada")
+form = Formulario(marca); form.linha("Pasta", QtWidgets.QLineEdit())
+entrada.layout_.addLayout(form)
+janela.conteudo.addWidget(entrada)
+janela.show()
+```
+
+- `janela.adicionar_secao("Nome")` cria seções; o menu lateral aparece a partir da segunda.
+- Nomes de objeto do padrão: `tituloPagina`, `subtitulo`, `rotuloSecao`, `secundario`, `dica`,
+  `mono`, `log`; botões `primario`, `perigo`, `link`.
+- `janela.rodape.status`, `janela.rodape.conta`: textos do rodapé.
+- Nunca escreva cor, fonte ou raio direto no código do programa: use `marca.cores[...]` e `marca.comum[...]`.
+
+## Compilar as duas versões
+
+```
+python -m marca_ui.definir_marca nexotool     # grava marca_ui/_marca_build.py
+pyinstaller ... --add-data "marca_ui/recursos;marca_ui/recursos" --icon <ícone do software na marca>
+python -m marca_ui.definir_marca datarestore
+pyinstaller ...
+```
+
+No desenvolvimento, sem `_marca_build.py`, vale a variável `MARCA` (`set MARCA=datarestore`).
+
+## Atualização automática
+
+A `FaixaAtualizacao` já vem na janela e só age no executável compilado: 3 s depois de abrir
+e a cada 6 h consulta o canal da marca. Nexotool: manifesto assinado (Ed25519) do site.
+Datarestore: releases públicos `vX.Y.Z` do repositório de downloads, com
+`<Executavel>-Setup.exe` (e opcionalmente `<Executavel>.exe`). O SHA-256 é sempre conferido
+antes de executar.
+
+## Conferir
+
+```
+python exemplo.py                 # MARCA=datarestore para a outra marca; "escuro" ou "claro"
+QT_QPA_PLATFORM=offscreen python capturar.py capturas
+python -m pytest testes
+```

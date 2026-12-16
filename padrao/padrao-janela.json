@@ -71,7 +71,7 @@
       "sombra-cartao": "0 4px 14px rgba(3,35,92,.06)",
       "claro": { "cabecalho": "#041A40", "fundo": "#F3F8FF", "superficie": "#FFFFFF", "borda": "#DCE6F5", "borda-campo": "#C9D6EA", "texto": "#14223D", "texto-suave": "#4A5875", "acao": "#0662E6", "acao-hover": "#0550C4", "destaque": "#00AEF6", "degrade": ["#0662E6", "#00AEF6"], "erro": "#D92D20", "sucesso": "#10844A", "aviso": "#FFB020" },
       "escuro": { "cabecalho": "#0B0F15", "fundo": "#0F141B", "superficie": "#161C25", "borda": "#252F3D", "borda-campo": "#323D4E", "texto": "#D3DAE4", "texto-suave": "#98A3B3", "acao": "#3B7BDA", "acao-hover": "#3369BC", "destaque": "#62BCE0", "degrade": ["#3B7BDA", "#62BCE0"], "erro": "#D92D20", "sucesso": "#10844A", "aviso": "#E6A63A" },
-      "logotipo-cabecalho": "logos/svg/logo-horizontal-negativo.svg",
+      "logotipo-cabecalho": "logos/svg/logo-horizontal-compacto-negativo.svg",
       "icone": "icones-app/datarestore.ico"
     }
   }

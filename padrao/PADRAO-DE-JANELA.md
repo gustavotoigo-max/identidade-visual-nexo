@@ -83,7 +83,7 @@ arquivo e o JSON são idênticos em `identidade-visual-nexo/padrao/` e
 | Fundo / superfície | `#F4F6FA` / `#FFFFFF` | `#F3F8FF` / `#FFFFFF` |
 | Raio controle / cartão / diálogo | 8 / 12 / 10 | 12 / 20 / 16 |
 | Sombra do cartão | nenhuma | azul-marinho suave |
-| Logotipo do cabeçalho | `nexotool-horizontal-negativo.svg` | `logo-horizontal-negativo.svg` |
+| Logotipo do cabeçalho | `nexotool-horizontal-negativo.svg` | `logo-horizontal-compacto-negativo.svg` |
 | Ícone do programa | `nexotool-app.ico` | `datarestore.ico` |
 
 Valores completos (claro e escuro) em `padrao-janela.json`.
@@ -111,3 +111,11 @@ ou fonte escrita direto.
 - [ ] Controles com 36 px; coluna de rótulos de 150 px
 - [ ] Tema claro e escuro testados nas duas marcas
 - [ ] Ícone e logotipo da marca certa no executável, na janela e no instalador
+
+## Implementações prontas
+
+| Tecnologia | Onde | Situação |
+|---|---|---|
+| Python / PyQt5 | [`python/marca_ui`](python/README.md) | Pronta (janela, tema claro/escuro, faixa de atualização, testes) |
+| C# / WinForms | `csharp/` | Em seguida |
+| C# / WPF | `csharp/` | Em seguida |
