@@ -1,0 +1,493 @@
+<title>Nexotool UI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="nexotool.css">
+<style>
+/* Página do guia: usa só os tokens da biblioteca. Layout: coluna de 1080 px com índice fixo à esquerda. */
+:root { --g-max: 1120px; }
+html, body { background: var(--nx-bg); }
+body { margin: 0; }
+.g { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; max-width: var(--g-max); margin: 0 auto; padding-inline: 24px; padding-block: 28px 64px; }
+.g-toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; display: grid; gap: 2px; font-size: 13px; }
+.g-toc a { color: var(--nx-text-muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+.g-toc a:hover { background: var(--nx-surface); color: var(--nx-text); }
+.g-toc .nx-section-label { margin: 0 0 6px 10px; }
+.g-main { display: grid; gap: 56px; min-width: 0; }
+.g-intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.g-intro h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.g-intro p { color: var(--nx-text-muted); margin: 6px 0 0; max-width: 62ch; font-size: 14px; }
+.g-sec { display: grid; gap: 18px; scroll-margin-top: 20px; }
+.g-sec > header h2 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.g-sec > header p { margin: 4px 0 0; color: var(--nx-text-muted); max-width: 70ch; }
+.g-sub { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--nx-text-subtle); margin: 8px 0 -6px; }
+.g-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.g-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.g-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.g-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.g-code { font-family: var(--nx-mono); font-size: 11.5px; color: var(--nx-text-subtle); }
+.g-note { font-size: 12.5px; color: var(--nx-text-muted); }
+.g-new { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--nx-info-text); background: var(--nx-info-soft); border: 1px solid var(--nx-info-border); padding: 1px 6px; border-radius: 6px; margin-left: 6px; vertical-align: 2px; }
+
+/* Cores */
+.sw { border: 1px solid var(--nx-border); border-radius: 12px; overflow: hidden; background: var(--nx-surface); }
+.sw__chip { height: 64px; border-bottom: 1px solid var(--nx-border); }
+.sw__meta { padding: 10px 12px; display: grid; gap: 2px; }
+.sw__name { font-weight: 600; font-size: 12.5px; }
+.sw__use { font-size: 11.5px; color: var(--nx-text-subtle); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.pair > div { height: 40px; display: flex; align-items: end; padding: 4px 6px; font-family: var(--nx-mono); font-size: 10px; }
+.state-row { display: grid; grid-template-columns: 90px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; font-size: 12px; }
+.state-row > span:first-child { font-weight: 600; }
+.state-cell { height: 34px; border-radius: 8px; display: flex; align-items: center; padding: 0 10px; font-family: var(--nx-mono); font-size: 10.5px; border: 1px solid var(--nx-border); }
+
+/* Tipografia */
+.type-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--nx-border); }
+.type-row:last-child { border-bottom: 0; }
+
+/* Medidas */
+.ruler { position: relative; border: 1px dashed var(--nx-border-strong); border-radius: 12px; padding: 20px; background: var(--nx-surface); }
+.ruler__col { position: absolute; top: 0; bottom: 0; left: 20px; width: 150px; background: color-mix(in srgb, var(--nx-cyan) 10%, transparent); border-right: 1px dashed var(--nx-cyan); pointer-events: none; }
+.ruler__tag { position: absolute; top: -10px; left: 30px; font-family: var(--nx-mono); font-size: 10.5px; background: var(--nx-bg); color: var(--nx-text-subtle); padding: 0 6px; }
+.dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.dim { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--nx-border); border-radius: 8px; background: var(--nx-surface); font-size: 12.5px; }
+.dim b { font-family: var(--nx-mono); font-weight: 500; font-size: 12px; color: var(--nx-blue); }
+.radii { display: flex; gap: 16px; flex-wrap: wrap; }
+.radii div { width: 72px; height: 56px; border: 1.5px solid var(--nx-blue); background: var(--nx-blue-soft); display: grid; place-items: center; font-family: var(--nx-mono); font-size: 11px; color: var(--nx-info-text); }
+
+/* Janela de exemplo */
+.demo-window { height: 780px; box-shadow: var(--nx-shadow-float); }
+.demo-window .nx-page { overflow: auto; }
+.demo-lock { display: grid; place-items: center; padding: 24px; background: var(--nx-bg); border: 1px solid var(--nx-border); border-radius: 12px; }
+.rules { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 13px; }
+.rules li svg { color: var(--nx-success); margin-top: 2px; }
+.files { width: 100%; }
+.files td:first-child { font-family: var(--nx-mono); font-size: 12px; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .g { grid-template-columns: 1fr; gap: 24px; padding-inline: 16px; }
+  .g-toc { position: static; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .g-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-grid3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .g-grid2, .g-grid3 { grid-template-columns: 1fr; }
+  .type-row { grid-template-columns: 1fr; gap: 4px; }
+  .state-row { grid-template-columns: 70px repeat(4, minmax(0, 1fr)); }
+  .demo-window { height: auto; }
+}
+</style>
+
+<div class="nx-root">
+<div class="g">
+  <nav class="g-toc" aria-label="Seções">
+    <p class="nx-section-label">Nexotool UI v1.0</p>
+    <a href="#janela">Janela padrão</a>
+    <a href="#cores">Cores</a>
+    <a href="#tipografia">Tipografia</a>
+    <a href="#medidas">Espaço e alinhamento</a>
+    <a href="#botoes">Botões</a>
+    <a href="#campos">Campos</a>
+    <a href="#estados">Selos e alertas</a>
+    <a href="#progresso">Progresso e log</a>
+    <a href="#dados">Tabelas e indicadores</a>
+    <a href="#dialogos">Diálogos e flutuantes</a>
+    <a href="#regras">Regras de tela</a>
+    <a href="#arquivos">Arquivos</a>
+  </nav>
+
+  <main class="g-main">
+    <div class="g-intro">
+      <div>
+        <h1>Nexotool UI</h1>
+        <p>Biblioteca visual padrão, extraída dos aplicativos Nexotool (WinPortal.Ui, .NET 8 / WPF) e ampliada com novos elementos no mesmo desenho. Vale para aplicativos de desktop, sites e ferramentas em Python.</p>
+      </div>
+      <div class="nx-segmented" role="group" aria-label="Tema">
+        <button id="th-auto" type="button" aria-pressed="true" data-theme-set="">Automático</button>
+        <button id="th-light" type="button" aria-pressed="false" data-theme-set="light">Claro</button>
+        <button id="th-dark" type="button" aria-pressed="false" data-theme-set="dark">Escuro</button>
+      </div>
+    </div>
+
+    <!-- ============================ JANELA ============================ -->
+    <section class="g-sec" id="janela">
+      <header><h2>Janela padrão</h2><p>Cabeçalho azul-marinho de 36 px que também é a barra da janela, linha em degradê de 2 px, área da ferramenta sobre fundo cinza-azulado e rodapé azul-marinho de 34 px. Toda ferramenta segue a ordem: cartão de entrada, cartão de progresso, cartão de resultados.</p></header>
+
+      <div class="nx-window demo-window">
+        <div class="nx-titlebar">
+          <img class="nx-titlebar__logo" src="logo-mdb.png" alt="">
+          <span class="nx-titlebar__name">MDB Integrity</span>
+          <span class="nx-titlebar__tagline">Verificação de bancos Access</span>
+          <div class="nx-titlebar__actions">
+            <button class="nx-btn nx-btn--navy-compact" type="button" aria-label="Configurações"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></button>
+            <button class="nx-btn nx-btn--navy-compact" type="button"><span class="nx-dot nx-dot--success"></span>Licença ativa</button>
+          </div>
+          <div class="nx-caption" aria-hidden="true">
+            <button type="button" tabindex="-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+            <button type="button" tabindex="-1"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+            <button type="button" tabindex="-1" class="nx-caption__close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+          </div>
+        </div>
+        <div class="nx-accent-line"></div>
+        <div class="nx-alert nx-banner">
+          <span class="nx-alert__icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg></span>
+          <div><div class="nx-alert__title">Versão 1.4.0 disponível</div><div class="nx-alert__text">Correções na leitura de tabelas vinculadas.</div></div>
+          <div class="nx-alert__actions"><button class="nx-link" type="button">O que mudou</button><button class="nx-btn nx-btn--sm" type="button">Depois</button><button class="nx-btn nx-btn--sm nx-btn--primary" type="button">Atualizar agora</button></div>
+        </div>
+        <div class="nx-page">
+          <div class="nx-page__header">
+            <div>
+              <h3 class="nx-page-title">Verificação de bancos Access</h3>
+              <p class="nx-page-subtitle">Abre cada arquivo .mdb/.accdb em modo somente leitura, confere o COUNT(*) de cada tabela e lê todos os registros.</p>
+            </div>
+            <span class="nx-pill nx-num">4 bancos</span>
+          </div>
+          <div class="nx-card">
+            <div class="nx-form-row">
+              <label class="nx-field-label" for="demo-path">Pasta</label>
+              <div class="nx-path">
+                <input class="nx-input" id="demo-path" value="D:\Clientes\Contabil\Bancos 2026">
+                <div class="nx-path__buttons"><button class="nx-btn" type="button">Selecionar pasta…</button></div>
+              </div>
+            </div>
+            <div class="nx-form-row">
+              <span class="nx-field-label">Opções</span>
+              <div class="nx-options">
+                <label class="nx-check"><input type="checkbox" id="demo-o1" checked>Verificação profunda com SHA-256</label>
+                <label class="nx-check"><input type="checkbox" id="demo-o2">Incluir tabelas de sistema</label>
+                <label class="nx-check"><input type="checkbox" id="demo-o3">Parar no primeiro erro</label>
+              </div>
+            </div>
+            <div class="nx-actionbar"><button class="nx-btn nx-btn--primary" type="button" disabled>Verificar bancos</button><button class="nx-btn nx-btn--danger" type="button">Cancelar</button></div>
+          </div>
+          <div class="nx-card nx-card--compact">
+            <div class="nx-progress"><div class="nx-progress__bar" style="width:62%"></div></div>
+            <p class="nx-progress-status nx-progress-status--working nx-num">Lendo Estoque.accdb · tabela 14 de 22 · 38.410 registros</p>
+          </div>
+          <div class="nx-card nx-card--compact">
+            <div class="nx-card__header">
+              <p class="nx-section-label">Arquivos e resultados</p>
+              <div class="nx-card__actions"><span class="nx-summary nx-num">2 ok · 1 erro</span><button class="nx-link" type="button">Exportar relatório</button><span class="nx-sep">·</span><button class="nx-link" type="button">Limpar</button></div>
+            </div>
+            <div class="nx-table-wrap">
+              <table class="nx-table">
+                <thead><tr><th aria-sort="ascending">Arquivo</th><th>Status</th><th class="num">Tabelas</th><th class="num">Registros</th><th class="num">Tempo</th><th>Detalhes</th></tr></thead>
+                <tbody>
+                  <tr><td>Clientes.mdb</td><td><span class="nx-badge nx-badge--success">OK</span></td><td class="num">8</td><td class="num">12.904</td><td class="num">1,8 s</td><td>Todas as tabelas conferem</td></tr>
+                  <tr><td>Financeiro_2025.accdb</td><td><span class="nx-badge nx-badge--danger">Erro</span></td><td class="num">31</td><td class="num">—</td><td class="num">0,4 s</td><td>Tabela Lancamentos: índice danificado</td></tr>
+                  <tr class="is-selected"><td>Estoque.accdb</td><td><span class="nx-badge nx-badge--running">Lendo</span></td><td class="num">22</td><td class="num">38.410</td><td class="num">6,2 s</td><td>Em andamento</td></tr>
+                  <tr><td>Folha.mdb</td><td><span class="nx-badge nx-badge--success">OK</span></td><td class="num">5</td><td class="num">2.117</td><td class="num">0,6 s</td><td>Todas as tabelas conferem</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="nx-footer"><span>Nexotool · MDB Integrity 1.3.2</span><span><a href="#janela">Minhas licenças</a><span class="nx-sep">·</span><a href="#janela">nexotool.com.br</a></span></div>
+      </div>
+
+      <div class="g-grid2">
+        <div class="nx-window" style="grid-template-rows: 36px 2px 1fr 34px;">
+          <div class="nx-titlebar"><img class="nx-titlebar__logo" src="logo-mdb.png" alt=""><span class="nx-titlebar__name">Solução Completa</span></div>
+          <div class="nx-accent-line"></div>
+          <div class="nx-shell" style="grid-template-columns: minmax(0,1fr);">
+            <nav class="nx-sidenav" aria-label="Ferramentas (exemplo)">
+              <p class="nx-sidenav__group">Bancos de dados</p>
+              <button class="nx-navitem is-active" type="button"><span class="nx-navitem__icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="8" cy="3.5" rx="5" ry="2"/><path d="M3 3.5v9c0 1.1 2.2 2 5 2s5-.9 5-2v-9M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></svg></span><span><span class="nx-navitem__name">MDB Integrity</span><span class="nx-navitem__desc">Bancos Access</span></span><span class="nx-running-dot" title="Em execução"></span></button>
+              <button class="nx-navitem" type="button"><span class="nx-navitem__icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><ellipse cx="8" cy="3.5" rx="5" ry="2"/><path d="M3 3.5v9c0 1.1 2.2 2 5 2s5-.9 5-2v-9"/></svg></span><span><span class="nx-navitem__name">Firebird Analyzer</span><span class="nx-navitem__desc">Validação com gfix</span></span><span></span></button>
+              <p class="nx-sidenav__group">Arquivos</p>
+              <button class="nx-navitem" type="button"><span class="nx-navitem__icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3"/></svg></span><span><span class="nx-navitem__name">PDF Analyzer</span><span class="nx-navitem__desc">PDFs corrompidos</span></span><span></span></button>
+            </nav>
+          </div>
+          <div class="nx-footer"><span>Menu lateral · 248 px</span></div>
+        </div>
+        <div class="demo-lock">
+          <div class="nx-card nx-lock">
+            <img src="logo-dwg.png" width="72" height="72" alt="" style="border-radius:16px">
+            <p class="nx-lock__title">Ative o DWG Cleaner</p>
+            <p class="nx-lock__text">Informe o e-mail e a chave da compra para liberar a ferramenta neste computador.</p>
+            <div class="g-row" style="justify-content:center"><button class="nx-btn" type="button">Comprar licença</button><button class="nx-btn nx-btn--primary" type="button">Ativar licença</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ CORES ============================ -->
+    <section class="g-sec" id="cores">
+      <header><h2>Cores</h2><p>Azul para ação, ciano só em detalhes (foco, ponto em execução, fim do degradê), azul-marinho para a moldura da janela. O azul-marinho não muda no tema escuro.</p></header>
+      <p class="g-sub">Marca</p>
+      <div class="g-grid4">
+        <div class="sw"><div class="sw__chip" style="background:#0B1733"></div><div class="sw__meta"><span class="sw__name">Navy</span><span class="g-code">#0B1733</span><span class="sw__use">Cabeçalho, rodapé, log, dica</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:#2563EB"></div><div class="sw__meta"><span class="sw__name">Azul</span><span class="g-code">#2563EB · escuro #3B82F6</span><span class="sw__use">Ação principal, links, foco de campo</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:#22D3EE"></div><div class="sw__meta"><span class="sw__name">Ciano</span><span class="g-code">#22D3EE</span><span class="sw__use">Anel de foco e detalhes</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:var(--nx-accent-gradient)"></div><div class="sw__meta"><span class="sw__name">Degradê de destaque</span><span class="g-code">#2563EB → #22D3EE</span><span class="sw__use">Linha sob o cabeçalho, progresso, aba ativa</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:#132447"></div><div class="sw__meta"><span class="sw__name">Navy 2</span><span class="g-code">#132447</span><span class="sw__use">Botões no cabeçalho</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:#1E3260"></div><div class="sw__meta"><span class="sw__name">Navy 3</span><span class="g-code">#1E3260</span><span class="sw__use">Borda e hover no cabeçalho</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:#1D4ED8"></div><div class="sw__meta"><span class="sw__name">Azul hover</span><span class="g-code">#1D4ED8</span><span class="sw__use">Botão principal com o mouse</span></div></div>
+        <div class="sw"><div class="sw__chip" style="background:#1E40AF"></div><div class="sw__meta"><span class="sw__name">Azul pressionado</span><span class="g-code">#1E40AF</span><span class="sw__use">Clique e texto de informação</span></div></div>
+      </div>
+
+      <p class="g-sub">Neutros · claro e escuro</p>
+      <div class="g-grid4">
+        <div class="sw"><div class="pair"><div style="background:#F4F6FA;color:#475569">#F4F6FA</div><div style="background:#0A1222;color:#A9B5C9">#0A1222</div></div><div class="sw__meta"><span class="sw__name">Fundo do app</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#FFFFFF;color:#475569">#FFFFFF</div><div style="background:#111B2E;color:#A9B5C9">#111B2E</div></div><div class="sw__meta"><span class="sw__name">Superfície (cartão)</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#F8FAFC;color:#475569">#F8FAFC</div><div style="background:#16223A;color:#A9B5C9">#16223A</div></div><div class="sw__meta"><span class="sw__name">Superfície alternativa</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#E2E8F0;color:#475569">#E2E8F0</div><div style="background:#24324E;color:#A9B5C9">#24324E</div></div><div class="sw__meta"><span class="sw__name">Borda</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#CBD5E1;color:#334155">#CBD5E1</div><div style="background:#33456A;color:#CBD5E1">#33456A</div></div><div class="sw__meta"><span class="sw__name">Borda forte (campos)</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#0F172A;color:#CBD5E1">#0F172A</div><div style="background:#E6ECF5;color:#334155">#E6ECF5</div></div><div class="sw__meta"><span class="sw__name">Texto</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#475569;color:#E2E8F0">#475569</div><div style="background:#A9B5C9;color:#0F172A">#A9B5C9</div></div><div class="sw__meta"><span class="sw__name">Texto suave</span></div></div>
+        <div class="sw"><div class="pair"><div style="background:#64748B;color:#F8FAFC">#64748B</div><div style="background:#8090A8;color:#0F172A">#8090A8</div></div><div class="sw__meta"><span class="sw__name">Texto sutil (rótulos)</span></div></div>
+      </div>
+
+      <p class="g-sub">Estados · base, fundo suave, texto e borda (tema atual)</p>
+      <div class="nx-card" style="display:grid;gap:8px">
+        <div class="state-row"><span>Sucesso</span><div class="state-cell" style="background:var(--nx-success);color:#fff">base</div><div class="state-cell" style="background:var(--nx-success-soft);color:var(--nx-success-text)">suave</div><div class="state-cell" style="color:var(--nx-success-text)">texto</div><div class="state-cell" style="border:2px solid var(--nx-success-border)">borda</div></div>
+        <div class="state-row"><span>Aviso</span><div class="state-cell" style="background:var(--nx-warning);color:#fff">base</div><div class="state-cell" style="background:var(--nx-warning-soft);color:var(--nx-warning-text)">suave</div><div class="state-cell" style="color:var(--nx-warning-text)">texto</div><div class="state-cell" style="border:2px solid var(--nx-warning-border)">borda</div></div>
+        <div class="state-row"><span>Erro</span><div class="state-cell" style="background:var(--nx-danger);color:#fff">base</div><div class="state-cell" style="background:var(--nx-danger-soft);color:var(--nx-danger-text)">suave</div><div class="state-cell" style="color:var(--nx-danger-text)">texto</div><div class="state-cell" style="border:2px solid var(--nx-danger-border)">borda</div></div>
+        <div class="state-row"><span>Informação <span class="g-new">novo</span></span><div class="state-cell" style="background:var(--nx-info);color:#fff">base</div><div class="state-cell" style="background:var(--nx-info-soft);color:var(--nx-info-text)">suave</div><div class="state-cell" style="color:var(--nx-info-text)">texto</div><div class="state-cell" style="border:2px solid var(--nx-info-border)">borda</div></div>
+      </div>
+    </section>
+
+    <!-- ============================ TIPOGRAFIA ============================ -->
+    <section class="g-sec" id="tipografia">
+      <header><h2>Tipografia</h2><p>Segoe UI Variable Text (Segoe UI como reserva) para a interface, Cascadia Mono para chaves, caminhos e log, Segoe Fluent Icons para ícones. Só dois pesos: normal (400) e SemiBold (600).</p></header>
+      <div class="nx-card">
+        <div class="type-row"><span class="g-code">Título da página · 22 / 600</span><span style="font-size:22px;font-weight:600">Verificação de bancos Access</span><span class="g-note">PageTitleText</span></div>
+        <div class="type-row"><span class="g-code">Título de bloqueio · 18 / 600</span><span style="font-size:18px;font-weight:600">Ative o DWG Cleaner</span><span class="g-note">Cartão central</span></div>
+        <div class="type-row"><span class="g-code">Título de janela · 17 / 600</span><span style="font-size:17px;font-weight:600">Configurações</span><span class="g-note">Ativação, Configurações</span></div>
+        <div class="type-row"><span class="g-code">Título de diálogo · 16 / 600</span><span style="font-size:16px;font-weight:600">Apagar 12 pastas vazias?</span><span class="g-note">DialogTitleText</span></div>
+        <div class="type-row"><span class="g-code">Subtítulo · 13,5 / 400</span><span style="font-size:13.5px;color:var(--nx-text-muted)">Abre cada arquivo em modo somente leitura e confere cada tabela.</span><span class="g-note">PageSubtitleText</span></div>
+        <div class="type-row"><span class="g-code">Rótulo de campo · 13 / 600</span><span style="font-size:13px;font-weight:600">Pasta de destino</span><span class="g-note">FieldLabelText, botões</span></div>
+        <div class="type-row"><span class="g-code">Corpo · 13 / 400</span><span style="font-size:13px">Selecione uma pasta e clique em Analisar.</span><span class="g-note">StatusText, campos</span></div>
+        <div class="type-row"><span class="g-code">Tabela e link · 12,5 / 400</span><span style="font-size:12.5px">Financeiro_2025.accdb · <span style="color:var(--nx-blue)">Exportar relatório</span></span><span class="g-note">DataGrid, LinkButton</span></div>
+        <div class="type-row"><span class="g-code">Secundário · 12 / 400</span><span style="font-size:12px;color:var(--nx-text-muted)">Nexotool · MDB Integrity 1.3.2</span><span class="g-note">Rodapé, resumo</span></div>
+        <div class="type-row"><span class="g-code">Dica · 11,5 / 400</span><span style="font-size:11.5px;color:var(--nx-text-subtle)">Formato WIN-XXXX-XXXX-XXXX-XXXX, exibido em Minhas licenças.</span><span class="g-note">HintText, selos (600)</span></div>
+        <div class="type-row"><span class="g-code">Rótulo de seção · 11 / 600</span><span class="nx-section-label" style="margin:0">Arquivos e resultados</span><span class="g-note">Sempre MAIÚSCULAS</span></div>
+        <div class="type-row"><span class="g-code">Mono · 12–13 / 400</span><span class="nx-mono" style="font-size:13px">WIN-7F3K-Q9PA-2XDM-LL04</span><span class="g-note">MonoTextBox, log</span></div>
+      </div>
+    </section>
+
+    <!-- ============================ MEDIDAS ============================ -->
+    <section class="g-sec" id="medidas">
+      <header><h2>Espaço e alinhamento</h2><p>Grade de 4 px. Todo formulário usa uma coluna de rótulos fixa de 150 px; os campos esticam e os botões de seleção ficam à direita. A barra de ações começa alinhada com os campos, nunca com os rótulos.</p></header>
+      <div class="ruler">
+        <div class="ruler__col"></div><span class="ruler__tag">coluna de rótulos · 150 px</span>
+        <div class="nx-form-row"><label class="nx-field-label" for="r1">Arquivo</label><div class="nx-path"><input class="nx-input" id="r1" placeholder="C:\Projetos\planta-baixa.dwg"><div class="nx-path__buttons"><button class="nx-btn" type="button">Selecionar arquivo…</button></div></div></div>
+        <div class="nx-form-row"><label class="nx-field-label" for="r2">Salvar em</label><div class="nx-path"><input class="nx-input" id="r2" placeholder="C:\Projetos\recuperado.dwg"><div class="nx-path__buttons"><button class="nx-btn" type="button">Salvar como…</button></div></div></div>
+        <div class="nx-actionbar" style="margin-top:4px"><button class="nx-btn nx-btn--primary" type="button">Reparar</button><button class="nx-btn" type="button">Abrir pasta</button><button class="nx-btn nx-btn--danger" type="button" disabled>Cancelar</button></div>
+      </div>
+      <div class="dims">
+        <div class="dim">Margem da página <b>22 · 28 · 24</b></div>
+        <div class="dim">Padding do cartão <b>20</b></div>
+        <div class="dim">Progresso / resultados <b>16 · 20</b></div>
+        <div class="dim">Entre cartões <b>16</b></div>
+        <div class="dim">Título → conteúdo <b>18</b></div>
+        <div class="dim">Entre linhas do form <b>12</b></div>
+        <div class="dim">Entre botões <b>10</b></div>
+        <div class="dim">Botões de seleção <b>8</b></div>
+        <div class="dim">Altura de controle <b>36</b></div>
+        <div class="dim">Botão pequeno <b>30</b></div>
+        <div class="dim">Largura mín. de botão <b>120</b></div>
+        <div class="dim">Barra de título <b>36</b></div>
+        <div class="dim">Rodapé <b>34</b></div>
+        <div class="dim">Menu lateral <b>248</b></div>
+        <div class="dim">Linha de tabela <b>34</b></div>
+        <div class="dim">Cabeçalho de tabela <b>38</b></div>
+        <div class="dim">Diálogo de mensagem <b>460</b></div>
+        <div class="dim">Diálogo de ativação <b>500</b></div>
+        <div class="dim">Padding do diálogo <b>22 · 24 · 20</b></div>
+        <div class="dim">Rodapé do diálogo <b>14 · 24</b></div>
+      </div>
+      <p class="g-sub">Raios de canto</p>
+      <div class="radii"><div style="border-radius:4px">4 · barra</div><div style="border-radius:5px">5 · seleção</div><div style="border-radius:8px">8 · controle</div><div style="border-radius:10px">10 · log</div><div style="border-radius:12px">12 · cartão</div><div style="border-radius:14px">14 · selo</div></div>
+      <ul class="rules">
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span>Título e subtítulo alinhados à esquerda; selo de contagem ou ação extra à direita do título.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span>Na barra de ações o botão principal vem primeiro, depois os secundários e por último Cancelar.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span>Em diálogos os botões ficam à direita, com o principal na ponta direita; links (Comprar licença, Minhas licenças) à esquerda.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span>Números em colunas alinham à direita com algarismos tabulares.</span></li>
+        <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span>Cartões só com borda de 1 px, sem sombra. Sombra apenas no que flutua (menu, notificação, diálogo).</span></li>
+      </ul>
+    </section>
+
+    <!-- ============================ BOTÕES ============================ -->
+    <section class="g-sec" id="botoes">
+      <header><h2>Botões</h2><p>Um botão principal por área, com o verbo da ferramenta ("Analisar", "Verificar bancos", "Reparar"). Hover troca o fundo, clique reduz a opacidade para 88% e desabilitado fica com 45%.</p></header>
+      <div class="nx-card" style="display:grid;gap:18px">
+        <div class="g-row"><button class="nx-btn nx-btn--primary" type="button">Analisar</button><button class="nx-btn" type="button">Selecionar pasta…</button><button class="nx-btn nx-btn--danger" type="button">Cancelar</button><button class="nx-btn nx-btn--danger-solid" type="button">Apagar 12 pastas</button><button class="nx-btn nx-btn--primary" type="button" disabled>Desabilitado</button></div>
+        <div class="g-row"><button class="nx-btn nx-btn--ghost" type="button">Ver detalhes</button><span class="g-new">novo</span><button class="nx-btn nx-btn--sm" type="button">Pequeno</button><button class="nx-btn nx-btn--sm nx-btn--primary" type="button">Pequeno principal</button><span class="g-new">novo</span><button class="nx-btn nx-btn--icon" type="button" aria-label="Atualizar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5V5h-2.5"/></svg></button><button class="nx-btn nx-btn--primary is-loading" type="button">Analisando</button><span class="g-new">novo</span></div>
+        <div class="g-row" style="background:var(--nx-navy);padding:12px;border-radius:10px"><button class="nx-btn nx-btn--navy" type="button">Botão no cabeçalho</button><button class="nx-btn nx-btn--navy-compact" type="button"><span class="nx-dot nx-dot--cyan"></span>Ativar licença</button><button class="nx-btn nx-btn--navy-compact" type="button"><span class="nx-dot nx-dot--danger"></span>Licença indisponível</button></div>
+        <div class="g-row"><button class="nx-link" type="button">Exportar relatório</button><span class="nx-sep">·</span><button class="nx-link" type="button">Limpar</button><span class="nx-sep">·</span><span class="g-note">Atalho <span class="nx-kbd">Ctrl</span> + <span class="nx-kbd">E</span></span></div>
+        <div class="g-row"><div class="nx-segmented" role="group" aria-label="Exemplo de controle segmentado"><button type="button" aria-pressed="false">Automático</button><button type="button" aria-pressed="true">Claro</button><button type="button" aria-pressed="false">Escuro</button></div><span class="g-note">Controle segmentado</span><span class="g-new">novo</span></div>
+      </div>
+    </section>
+
+    <!-- ============================ CAMPOS ============================ -->
+    <section class="g-sec" id="campos">
+      <header><h2>Campos</h2><p>Altura de 36 px, borda forte de 1 px, borda azul de 2 px com foco. Somente leitura usa a superfície alternativa.</p></header>
+      <div class="g-grid2">
+        <div class="nx-card" style="display:grid;gap:14px">
+          <div class="nx-stack"><label class="nx-field-label" for="f-email">E-mail</label><input class="nx-input" id="f-email" type="email" value="contato@empresa.com.br"></div>
+          <div class="nx-stack"><label class="nx-field-label" for="f-key">Chave de ativação</label><input class="nx-input nx-input--mono" id="f-key" value="WIN-7F3K-Q9PA-2XDM-LL04"><span class="nx-hint">Formato WIN-XXXX-XXXX-XXXX-XXXX, exibido em Minhas licenças no site.</span></div>
+          <div class="nx-stack"><label class="nx-field-label" for="f-bad">Arquivo de saída</label><input class="nx-input is-invalid" id="f-bad" value="D:\Bancos\Clientes.mdb" aria-describedby="f-bad-err"><span class="nx-error" id="f-bad-err">O arquivo de saída não pode ser igual a um dos arquivos de entrada.</span></div>
+          <div class="nx-stack"><label class="nx-field-label" for="f-ro">Versão instalada</label><input class="nx-input" id="f-ro" value="1.3.2" readonly></div>
+        </div>
+        <div class="nx-card" style="display:grid;gap:14px">
+          <div class="nx-stack"><label class="nx-field-label" for="f-sel">Separador do relatório <span class="g-new">novo</span></label><select class="nx-select" id="f-sel"><option>Ponto e vírgula (Excel)</option><option>Vírgula</option><option>Tabulação</option></select></div>
+          <div class="nx-stack"><label class="nx-field-label" for="f-search">Busca <span class="g-new">novo</span></label><div class="nx-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input class="nx-input" id="f-search" placeholder="Filtrar por nome de arquivo"></div></div>
+          <div class="nx-stack"><label class="nx-field-label" for="f-ta">Observações <span class="g-new">novo</span></label><textarea class="nx-textarea" id="f-ta">Cliente relatou falha após queda de energia.</textarea></div>
+        </div>
+      </div>
+      <div class="nx-card g-grid3" style="align-items:start">
+        <div class="nx-stack"><span class="nx-section-label">Caixa de seleção</span><label class="nx-check"><input type="checkbox" id="c1" checked>Procurar atualizações</label><label class="nx-check"><input type="checkbox" id="c2">Incluir subpastas ocultas</label><label class="nx-check"><input type="checkbox" id="c3" disabled>Indisponível</label></div>
+        <div class="nx-stack"><span class="nx-section-label">Opção única <span class="g-new">novo</span></span><label class="nx-radio"><input type="radio" name="rr" id="r-a" checked>Somente listar</label><label class="nx-radio"><input type="radio" name="rr" id="r-b">Listar e apagar</label><label class="nx-radio"><input type="radio" name="rr" id="r-c">Mover para a lixeira</label></div>
+        <div class="nx-stack"><span class="nx-section-label">Interruptor <span class="g-new">novo</span></span><label class="nx-switch"><input type="checkbox" id="s1" checked>Revalidar licença</label><label class="nx-switch"><input type="checkbox" id="s2">Modo detalhado no log</label></div>
+      </div>
+      <div class="nx-card">
+        <div class="nx-tabs" role="tablist" aria-label="Abas de exemplo"><button class="nx-tab" role="tab" aria-selected="true" type="button">Resultados<span class="nx-count">24</span></button><button class="nx-tab" role="tab" aria-selected="false" type="button">Erros<span class="nx-count">3</span></button><button class="nx-tab" role="tab" aria-selected="false" type="button">Log</button></div>
+        <p class="g-note" style="margin:14px 0 0">Abas com sublinhado em degradê <span class="g-new">novo</span></p>
+      </div>
+    </section>
+
+    <!-- ============================ ESTADOS ============================ -->
+    <section class="g-sec" id="estados">
+      <header><h2>Selos e alertas</h2><p>O estado aparece na forma e na cor: selo em tabelas, ponto colorido em botões de licença, faixa para avisos que pedem ação.</p></header>
+      <div class="nx-card" style="display:grid;gap:16px">
+        <div class="g-row"><span class="nx-badge">Na fila</span><span class="nx-badge nx-badge--running">Lendo</span><span class="nx-badge nx-badge--success">OK</span><span class="nx-badge nx-badge--danger">Erro</span><span class="nx-badge nx-badge--info">Novo</span><span class="nx-pill nx-num">12 arquivo(s)</span><span class="nx-count">7</span></div>
+        <div class="g-row"><span class="g-row" style="gap:6px"><span class="nx-dot nx-dot--success"></span>Licença ativa</span><span class="g-row" style="gap:6px"><span class="nx-dot nx-dot--cyan"></span>Ativar licença</span><span class="g-row" style="gap:6px"><span class="nx-dot nx-dot--warning"></span>Revalidar em 2 dias</span><span class="g-row" style="gap:6px"><span class="nx-dot nx-dot--danger"></span>Licença indisponível</span></div>
+      </div>
+      <div class="g-grid2">
+        <div class="nx-alert"><span class="nx-alert__icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg></span><div><div class="nx-alert__title">Pastas lembradas por ferramenta</div><div class="nx-alert__text">A última pasta usada abre automaticamente.</div></div><span></span></div>
+        <div class="nx-alert nx-alert--success"><span class="nx-alert__icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M6.5 10.2l2.4 2.4 4.6-4.8"/></svg></span><div><div class="nx-alert__title">Reparo concluído</div><div class="nx-alert__text">2.048 setores copiados sem erros.</div></div><button class="nx-link" type="button">Abrir pasta</button></div>
+        <div class="nx-alert nx-alert--warning"><span class="nx-alert__icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.4v.1"/></svg></span><div><div class="nx-alert__title">Sem conexão com o servidor</div><div class="nx-alert__text">A licença funciona offline por mais 28 dias.</div></div><span></span></div>
+        <div class="nx-alert nx-alert--danger"><span class="nx-alert__icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M7.5 7.5l5 5M12.5 7.5l-5 5"/></svg></span><div><div class="nx-alert__title">Driver ODBC do Access não encontrado</div><div class="nx-alert__text">Instale o Access Database Engine de 64 bits.</div></div><button class="nx-btn nx-btn--sm" type="button">Baixar</button></div>
+      </div>
+      <div class="nx-infobox" style="max-width:460px"><div><p class="nx-section-label">Situação</p><div class="nx-infobox__value" style="color:var(--nx-success-text)"><span class="nx-dot nx-dot--success" style="width:8px;height:8px"></span>Ativa</div></div><div><p class="nx-section-label">Vencimento</p><div class="nx-infobox__value nx-num">14/03/2027</div></div></div>
+    </section>
+
+    <!-- ============================ PROGRESSO ============================ -->
+    <section class="g-sec" id="progresso">
+      <header><h2>Progresso e log</h2><p>A barra de 8 px usa o degradê; a linha de estado muda de cor por situação. O log é sempre azul-marinho com fonte monoespaçada, nos dois temas.</p></header>
+      <div class="g-grid2">
+        <div class="nx-card" style="display:grid;gap:18px">
+          <div><div class="nx-progress"><div class="nx-progress__bar" style="width:0"></div></div><p class="nx-progress-status">Selecione uma pasta e clique em Analisar.</p></div>
+          <div><div class="nx-progress nx-progress--indeterminate"><div class="nx-progress__bar"></div></div><p class="nx-progress-status nx-progress-status--working">Contando arquivos…</p></div>
+          <div><div class="nx-progress"><div class="nx-progress__bar" style="width:100%"></div></div><p class="nx-progress-status nx-progress-status--done">Concluído: 312 arquivos, nenhum corrompido.</p></div>
+          <div><div class="nx-progress"><div class="nx-progress__bar" style="width:100%"></div></div><p class="nx-progress-status nx-progress-status--warn">Concluído com avisos: 3 arquivos não puderam ser lidos.</p></div>
+          <div><div class="nx-progress"><div class="nx-progress__bar" style="width:41%"></div></div><p class="nx-progress-status nx-progress-status--error">Erro: acesso negado em D:\Backup.</p></div>
+        </div>
+        <div style="display:grid;gap:16px;align-content:start">
+          <pre class="nx-log" style="min-height:220px"><span class="dim">[14:02:11]</span> Iniciando análise de D:\Clientes\Contabil
+<span class="dim">[14:02:11]</span> 312 arquivos encontrados
+<span class="dim">[14:02:13]</span> <span class="ok">OK</span>     Clientes.mdb (8 tabelas)
+<span class="dim">[14:02:14]</span> <span class="err">ERRO</span>   Financeiro_2025.accdb: índice danificado
+<span class="dim">[14:02:19]</span> <span class="warn">AVISO</span>  Folha.mdb: tabela vazia "Temp"
+<span class="dim">[14:02:21]</span> Concluído em 10,2 s</pre>
+          <div class="nx-card nx-card--compact"><p class="nx-section-label">Etapas <span class="g-new">novo</span></p><ol class="nx-steps"><li class="nx-step is-done"><span class="nx-step__n">✓</span>Listar</li><li class="nx-step is-current"><span class="nx-step__n">2</span>Confirmar</li><li class="nx-step"><span class="nx-step__n">3</span>Executar</li></ol></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ DADOS ============================ -->
+    <section class="g-sec" id="dados">
+      <header><h2>Tabelas e indicadores</h2><p>Tabela com linhas alternadas, hover azul suave e seleção azul. Indicadores servem para resumos no topo de uma tela de resultados.</p></header>
+      <div class="g-grid4">
+        <div class="nx-stat"><span class="nx-stat__label">Arquivos lidos</span><span class="nx-stat__value">312</span><span class="nx-stat__meta">em 10,2 s</span></div>
+        <div class="nx-stat"><span class="nx-stat__label">Corrompidos</span><span class="nx-stat__value">3</span><span class="nx-stat__meta nx-stat__meta--down">1,0% do total</span></div>
+        <div class="nx-stat"><span class="nx-stat__label">Espaço liberado</span><span class="nx-stat__value">1,8 GB</span><span class="nx-stat__meta nx-stat__meta--up">412 arquivos temporários</span></div>
+        <div class="nx-stat"><span class="nx-stat__label">Licenças ativas</span><span class="nx-stat__value">11</span><span class="nx-stat__meta">de 11 produtos</span></div>
+      </div>
+      <p class="g-note" style="margin-top:-6px">Indicadores <span class="g-new">novo</span></p>
+      <div class="nx-card">
+        <div class="nx-empty">
+          <span class="nx-empty__icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6.5h5l1.5 2H17v7.5H3z"/></svg></span>
+          <span class="nx-empty__title">Nenhum resultado ainda</span>
+          <span class="nx-empty__text">Os arquivos corrompidos encontrados aparecem aqui depois da análise.</span>
+        </div>
+        <p class="g-note" style="margin:0;text-align:center">Estado vazio <span class="g-new">novo</span></p>
+      </div>
+    </section>
+
+    <!-- ============================ DIÁLOGOS ============================ -->
+    <section class="g-sec" id="dialogos">
+      <header><h2>Diálogos e flutuantes</h2><p>Diálogos com linha de destaque de 3 px no topo, ícone em círculo de 40 px, texto à direita e rodapé em superfície alternativa. Ações destrutivas usam o botão vermelho sólido.</p></header>
+      <div class="g-grid2" style="align-items:start">
+        <div class="nx-dialog nx-dialog--warning">
+          <div class="nx-accent-line nx-accent-line--3"></div>
+          <div class="nx-dialog__body"><span class="nx-dialog__icon"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3l8 14H2z"/><path d="M10 8v4M10 14.4v.1"/></svg></span><div><h4 class="nx-dialog__title">Apagar 12 pastas vazias?</h4><p class="nx-dialog__text">As pastas listadas serão removidas de D:\Projetos. Essa ação não pode ser desfeita.</p></div></div>
+          <div class="nx-dialog__footer"><div class="nx-btn-row"><button class="nx-btn" type="button">Não</button><button class="nx-btn nx-btn--danger-solid" type="button">Apagar</button></div></div>
+        </div>
+        <div class="nx-dialog" style="width:min(500px,100%)">
+          <div class="nx-dialog__header-navy"><img src="logo-dwg.png" width="40" height="40" alt="" style="border-radius:10px"><div><h3>Ativação do DWG Cleaner</h3><p>Use a chave recebida por e-mail após a compra.</p></div></div>
+          <div class="nx-accent-line nx-accent-line--3"></div>
+          <div style="padding:20px 24px 8px;display:grid;gap:14px"><div class="nx-stack"><label class="nx-field-label" for="d-mail">E-mail</label><input class="nx-input" id="d-mail" value="contato@empresa.com.br"></div><div class="nx-stack"><label class="nx-field-label" for="d-key">Chave de ativação</label><input class="nx-input nx-input--mono" id="d-key" placeholder="WIN-XXXX-XXXX-XXXX-XXXX"></div><p class="nx-status" style="margin:0 0 6px">&nbsp;</p></div>
+          <div class="nx-dialog__footer"><span><button class="nx-link" type="button">Comprar licença</button><span class="nx-sep">·</span><button class="nx-link" type="button">Minhas licenças</button></span><div class="nx-btn-row"><button class="nx-btn nx-btn--primary" type="button">Ativar</button></div></div>
+        </div>
+      </div>
+      <div class="g-grid3" style="align-items:start">
+        <div style="display:grid;gap:10px"><div class="nx-toast"><span style="color:var(--nx-success)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M6.5 10.2l2.4 2.4 4.6-4.8"/></svg></span><div><div class="nx-toast__title">Relatório exportado</div><div class="nx-toast__text">Salvo em Documentos\Nexotool.</div></div><button class="nx-link" type="button">Abrir</button></div><div class="nx-toast nx-toast--danger"><span style="color:var(--nx-danger)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5"/><path d="M7.5 7.5l5 5M12.5 7.5l-5 5"/></svg></span><div><div class="nx-toast__title">Não foi possível salvar</div><div class="nx-toast__text">O arquivo está aberto no Excel.</div></div><span></span></div><p class="g-note">Notificação <span class="g-new">novo</span></p></div>
+        <div style="display:grid;gap:10px"><div class="nx-menu" role="menu"><button role="menuitem" type="button">Abrir arquivo</button><button role="menuitem" type="button">Mostrar na pasta</button><button role="menuitem" type="button">Copiar caminho</button><hr><button role="menuitem" type="button" class="is-danger">Remover da lista</button></div><p class="g-note">Menu de contexto <span class="g-new">novo</span></p></div>
+        <div style="display:grid;gap:10px;justify-items:start"><span class="nx-tooltip">Interrompe a operação depois da etapa atual.</span><p class="g-note">Dica (tooltip): azul-marinho, 12 px</p></div>
+      </div>
+    </section>
+
+    <!-- ============================ REGRAS ============================ -->
+    <section class="g-sec" id="regras">
+      <header><h2>Regras de tela</h2><p>O comportamento faz parte do padrão. Toda ferramenta nova deve seguir estas regras para parecer da mesma família.</p></header>
+      <div class="nx-card">
+        <ul class="rules">
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Entrada:</b> campo Pasta ou Arquivo com o botão "Selecionar pasta…" à direita. Aceita digitar, clicar ou arrastar, e lembra a última pasta usada.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Ações:</b> o botão principal só habilita com os campos preenchidos; Cancelar só habilita durante a execução.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Progresso:</b> uma linha de estado com cor por situação (pronto, em andamento, concluído, com avisos, cancelado, erro).</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Resultados:</b> cartão com resumo e as ações "Exportar relatório" e "Limpar" no cabeçalho. Relatório em CSV com ponto e vírgula.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Ações que apagam ou alteram:</b> primeiro listar, depois pedir confirmação com o número de itens, só então executar.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Fim:</b> toda execução termina com mensagem de resumo; fechar a janela durante uma operação pede confirmação.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Textos:</b> em português, frases curtas, verbo no botão ("Reparar", não "OK"). Mensagens de erro dizem o que houve e como resolver.</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8.5l3 3 7-7"/></svg><span><b>Tema:</b> Automático (segue o Windows), Claro ou Escuro, escolhido em Configurações e salvo para todos os aplicativos.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================ ARQUIVOS ============================ -->
+    <section class="g-sec" id="arquivos">
+      <header><h2>Arquivos da biblioteca</h2><p>Pasta <span class="nx-mono">biblioteca-layout</span>. Os tokens são a fonte única; cada plataforma tem a sua tradução.</p></header>
+      <div class="nx-table-wrap">
+        <table class="nx-table files">
+          <thead><tr><th>Arquivo</th><th>Para quê</th></tr></thead>
+          <tbody>
+            <tr><td>tokens/nexotool.tokens.json</td><td>Cores, fontes, tamanhos, espaços e raios em um só lugar</td></tr>
+            <tr><td>wpf/Nexotool.Ui/</td><td>Projeto WPF (.NET 8): tema completo, componentes, tema escuro e diálogo de mensagem</td></tr>
+            <tr><td>web/nexotool.css</td><td>Mesma identidade para sites e painéis (classes nx-)</td></tr>
+            <tr><td>web/guia-visual.html</td><td>Esta página</td></tr>
+            <tr><td>python/nexotool_theme.py</td><td>Tokens e atalhos para CustomTkinter</td></tr>
+            <tr><td>referencia-original/</td><td>Cópia dos arquivos de origem do WinPortal.Ui, sem alterações</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function set(v) {
+    if (v) root.setAttribute('data-theme', v); else root.removeAttribute('data-theme');
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === v)); });
+    try { localStorage.setItem('nx-theme', v); } catch (e) {}
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-theme-set')); }); });
+  try { var saved = localStorage.getItem('nx-theme'); if (saved) set(saved); } catch (e) {}
+  document.querySelectorAll('.nx-tabs').forEach(function (tabs) {
+    tabs.addEventListener('click', function (e) {
+      var t = e.target.closest('.nx-tab'); if (!t) return;
+      tabs.querySelectorAll('.nx-tab').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+    });
+  });
+  document.querySelectorAll('.nx-segmented:not([aria-label="Tema"])').forEach(function (g) {
+    g.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === t)); });
+    });
+  });
+})();
+</script>

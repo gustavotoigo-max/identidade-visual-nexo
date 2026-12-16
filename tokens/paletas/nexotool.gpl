@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Nexotool
+Columns: 4
+#
+ 11  23  51	Nexo Navy
+ 37  99 235	Nexo Azul
+ 34 211 238	Nexo Ciano
+ 19  36  71	Navy 2
+ 30  50  96	Navy 3
+ 30  64 175	Azul Escuro
+244 246 250	Fundo
+255 255 255	Superficie
+226 232 240	Borda
+203 213 225	Borda Forte
+ 15  23  42	Texto
+ 71  85 105	Texto Suave
+100 116 139	Texto Sutil
+ 22 163  74	Sucesso
+217 119   6	Aviso
+220  38  38	Erro

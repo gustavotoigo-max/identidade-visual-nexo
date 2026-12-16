@@ -1,0 +1,500 @@
+{
+  "$schema": "Nexotool Design Tokens v2.0",
+  "$descricao": "Fonte única da identidade visual Nexotool (marca, site e software). Valores de interface extraídos de WinPortal.Ui; marca, tipografia de comunicação e aplicações acrescentadas na v2.0.",
+  "marca": {
+    "nome": "Nexotool",
+    "apelido": "Nexo",
+    "site": "https://www.nexotool.com.br",
+    "assinatura": "Ferramentas que conectam o seu trabalho.",
+    "simbolo": {
+      "grade": 64,
+      "raio-conteiner": 14,
+      "traco": 6,
+      "no-raio": 5.5,
+      "caminho-N": "M20 44V20L44 44V20",
+      "conceito": "Um 'N' de traço único que liga dois nós: partida (azul) e chegada (ciano). Nexo = ligação."
+    },
+    "logotipo": {
+      "fonte": "Inter Display SemiBold convertida em curvas",
+      "espacamento-letras": "-0.015em",
+      "cores": {
+        "nexo": "navy (branco no negativo)",
+        "tool": "azul (ciano no negativo)"
+      }
+    },
+    "area-de-protecao": "Altura do 'n' do logotipo (x) em todos os lados; no símbolo isolado, 1/4 da largura.",
+    "tamanho-minimo": {
+      "horizontal": {
+        "tela-px": 96,
+        "impresso-mm": 25
+      },
+      "simbolo": {
+        "tela-px": 16,
+        "impresso-mm": 6
+      }
+    }
+  },
+  "cor": {
+    "marca": {
+      "navy": {
+        "valor": "#0B1733",
+        "uso": "Cabeçalho, rodapé, log, dica (tooltip). Igual nos dois temas."
+      },
+      "navy-2": {
+        "valor": "#132447",
+        "uso": "Botões sobre o cabeçalho."
+      },
+      "navy-3": {
+        "valor": "#1E3260",
+        "uso": "Borda/hover dos botões sobre o cabeçalho."
+      },
+      "azul": {
+        "valor": "#2563EB",
+        "escuro": "#3B82F6",
+        "uso": "Ação principal, links, foco de campo, item marcado."
+      },
+      "azul-hover": {
+        "valor": "#1D4ED8",
+        "uso": "Hover do botão principal."
+      },
+      "azul-pressed": {
+        "valor": "#1E40AF",
+        "uso": "Botão principal pressionado."
+      },
+      "ciano": {
+        "valor": "#22D3EE",
+        "uso": "Detalhes: anel de foco, ponto 'em execução', hover de link no rodapé, fim do degradê."
+      },
+      "degrade": {
+        "valor": "linear-gradient(90deg, #2563EB 0%, #22D3EE 100%)",
+        "uso": "Linha de 2–3 px sob o cabeçalho e no topo dos diálogos; preenchimento da barra de progresso."
+      }
+    },
+    "neutro": {
+      "fundo-app": {
+        "claro": "#F4F6FA",
+        "escuro": "#0A1222"
+      },
+      "superficie": {
+        "claro": "#FFFFFF",
+        "escuro": "#111B2E"
+      },
+      "superficie-alt": {
+        "claro": "#F8FAFC",
+        "escuro": "#16223A"
+      },
+      "borda": {
+        "claro": "#E2E8F0",
+        "escuro": "#24324E"
+      },
+      "borda-forte": {
+        "claro": "#CBD5E1",
+        "escuro": "#33456A"
+      },
+      "borda-hover": {
+        "claro": "#94A3B8",
+        "escuro": "#4E6390"
+      },
+      "texto": {
+        "claro": "#0F172A",
+        "escuro": "#E6ECF5"
+      },
+      "texto-suave": {
+        "claro": "#475569",
+        "escuro": "#A9B5C9"
+      },
+      "texto-sutil": {
+        "claro": "#64748B",
+        "escuro": "#8090A8"
+      },
+      "texto-sobre-navy": {
+        "claro": "#F8FAFC",
+        "escuro": "#F8FAFC"
+      },
+      "texto-sobre-navy-suave": {
+        "claro": "#94A3B8",
+        "escuro": "#94A3B8"
+      },
+      "desabilitado": {
+        "claro": "#94A3B8",
+        "escuro": "#5D6B84"
+      },
+      "desabilitado-fundo": {
+        "claro": "#E2E8F0",
+        "escuro": "#1C2840"
+      },
+      "azul-suave": {
+        "claro": "#EFF6FF",
+        "escuro": "#14294F",
+        "uso": "Hover de linha, item de menu ativo, faixa de aviso."
+      },
+      "azul-selecao": {
+        "claro": "#DBEAFE",
+        "escuro": "#1D3B72",
+        "uso": "Linha selecionada, borda de selo."
+      },
+      "rolagem": {
+        "claro": "#94A3B8",
+        "escuro": "#4E6390"
+      },
+      "log-texto": {
+        "claro": "#E2E8F0",
+        "escuro": "#E2E8F0"
+      },
+      "fechar-janela": {
+        "claro": "#C42B1C",
+        "escuro": "#C42B1C",
+        "uso": "Hover do X da janela (padrão Windows)."
+      }
+    },
+    "estado": {
+      "sucesso": {
+        "base": {
+          "claro": "#16A34A",
+          "escuro": "#22C55E"
+        },
+        "suave": {
+          "claro": "#DCFCE7",
+          "escuro": "#0F3324"
+        },
+        "texto": {
+          "claro": "#166534",
+          "escuro": "#86EFAC"
+        },
+        "borda": {
+          "claro": "#BBF7D0",
+          "escuro": "#166534"
+        }
+      },
+      "aviso": {
+        "base": {
+          "claro": "#D97706",
+          "escuro": "#FBBF24"
+        },
+        "suave": {
+          "claro": "#FEF3C7",
+          "escuro": "#3A2A0B"
+        },
+        "texto": {
+          "claro": "#92400E",
+          "escuro": "#FCD34D"
+        },
+        "borda": {
+          "claro": "#FDE68A",
+          "escuro": "#78350F",
+          "novo": true
+        }
+      },
+      "erro": {
+        "base": {
+          "claro": "#DC2626",
+          "escuro": "#F87171"
+        },
+        "hover": {
+          "claro": "#B91C1C",
+          "escuro": "#EF4444",
+          "novo": true
+        },
+        "suave": {
+          "claro": "#FEE2E2",
+          "escuro": "#3F1619"
+        },
+        "texto": {
+          "claro": "#991B1B",
+          "escuro": "#FCA5A5"
+        },
+        "borda": {
+          "claro": "#FCA5A5",
+          "escuro": "#7F1D1D"
+        }
+      },
+      "info": {
+        "novo": true,
+        "base": {
+          "claro": "#2563EB",
+          "escuro": "#3B82F6"
+        },
+        "suave": {
+          "claro": "#EFF6FF",
+          "escuro": "#14294F"
+        },
+        "texto": {
+          "claro": "#1E40AF",
+          "escuro": "#93C5FD"
+        },
+        "borda": {
+          "claro": "#DBEAFE",
+          "escuro": "#1D3B72"
+        }
+      }
+    }
+  },
+  "tipografia": {
+    "familia": {
+      "ui": {
+        "desktop": "Segoe UI Variable Text, Segoe UI",
+        "web": "\"Segoe UI Variable Text\", \"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      "mono": {
+        "desktop": "Cascadia Mono, Consolas, Courier New",
+        "web": "\"Cascadia Mono\", Consolas, \"SFMono-Regular\", Menlo, monospace"
+      },
+      "icones": {
+        "desktop": "Segoe Fluent Icons, Segoe MDL2 Assets",
+        "web": "SVG inline (traço 1.5 px, 16–20 px)"
+      },
+      "marca": {
+        "desktop": "Inter Display, Inter, Segoe UI Variable Display",
+        "web": "\"Inter Display\", Inter, \"Segoe UI Variable Display\", \"Segoe UI\", system-ui, sans-serif",
+        "uso": "Títulos de site, materiais impressos, apresentações e redes sociais. Licença SIL OFL (livre)."
+      }
+    },
+    "escala": {
+      "titulo-pagina": {
+        "tamanho": 22,
+        "peso": 600,
+        "uso": "Título da ferramenta (ToolPage)."
+      },
+      "titulo-bloqueio": {
+        "tamanho": 18,
+        "peso": 600,
+        "uso": "Cartão central 'ative sua licença'."
+      },
+      "titulo-janela": {
+        "tamanho": 17,
+        "peso": 600,
+        "uso": "Cabeçalho da ativação, título de Configurações."
+      },
+      "titulo-dialogo": {
+        "tamanho": 16,
+        "peso": 600,
+        "uso": "Título das mensagens."
+      },
+      "subtitulo": {
+        "tamanho": 13.5,
+        "peso": 400,
+        "cor": "texto-suave",
+        "uso": "Descrição sob o título da página."
+      },
+      "corpo": {
+        "tamanho": 13,
+        "peso": 400,
+        "uso": "Texto, campos, caixas de seleção, mensagens."
+      },
+      "rotulo-campo": {
+        "tamanho": 13,
+        "peso": 600,
+        "uso": "Rótulos de formulário e botões."
+      },
+      "tabela": {
+        "tamanho": 12.5,
+        "peso": 400,
+        "uso": "Células de tabela e links."
+      },
+      "secundario": {
+        "tamanho": 12,
+        "peso": 400,
+        "uso": "Rodapé, log, resumo de resultados, frase do cabeçalho."
+      },
+      "dica": {
+        "tamanho": 11.5,
+        "peso": 400,
+        "uso": "Texto de ajuda sob campos, cabeçalho de tabela (600), selos (600)."
+      },
+      "rotulo-secao": {
+        "tamanho": 11,
+        "peso": 600,
+        "caixa": "MAIÚSCULAS",
+        "espacamento-letras": "0.06em",
+        "cor": "texto-sutil",
+        "uso": "RESULTADOS, APARÊNCIA, SITUAÇÃO..."
+      }
+    },
+    "regras": [
+      "Só dois pesos: 400 (normal) e 600 (SemiBold). Nunca negrito 700 em interface.",
+      "Rótulos de seção sempre em maiúsculas, 11 px, cor sutil.",
+      "Números alinhados em colunas usam algarismos tabulares.",
+      "Textos longos quebram linha; títulos de uma linha cortam com reticências."
+    ],
+    "escala-marca": {
+      "display": {
+        "tamanho": 56,
+        "peso": 600,
+        "altura-linha": 1.05,
+        "espacamento-letras": "-0.02em",
+        "uso": "Capa de site, capa de apresentação."
+      },
+      "h1": {
+        "tamanho": 40,
+        "peso": 600,
+        "altura-linha": 1.1,
+        "espacamento-letras": "-0.02em"
+      },
+      "h2": {
+        "tamanho": 30,
+        "peso": 600,
+        "altura-linha": 1.2,
+        "espacamento-letras": "-0.01em"
+      },
+      "h3": {
+        "tamanho": 22,
+        "peso": 600,
+        "altura-linha": 1.3
+      },
+      "destaque": {
+        "tamanho": 18,
+        "peso": 400,
+        "altura-linha": 1.55,
+        "uso": "Parágrafo de abertura."
+      },
+      "texto": {
+        "tamanho": 16,
+        "peso": 400,
+        "altura-linha": 1.6,
+        "uso": "Texto corrido de site e documentos."
+      },
+      "legenda": {
+        "tamanho": 13,
+        "peso": 400,
+        "altura-linha": 1.5
+      },
+      "sobrelinha": {
+        "tamanho": 12,
+        "peso": 600,
+        "caixa": "MAIÚSCULAS",
+        "espacamento-letras": "0.08em",
+        "cor": "azul"
+      }
+    }
+  },
+  "espaco": {
+    "base": 4,
+    "escala": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      28,
+      32
+    ],
+    "pagina": {
+      "valor": "22 28 24 28",
+      "uso": "Margem interna da área da ferramenta (topo, direita, baixo, esquerda)."
+    },
+    "cartao": {
+      "valor": 20,
+      "uso": "Padding do cartão (16 no vertical em Progresso e Resultados)."
+    },
+    "entre-cartoes": {
+      "valor": 16
+    },
+    "titulo-conteudo": {
+      "valor": 18,
+      "uso": "Do título da página até o primeiro cartão."
+    },
+    "entre-linhas-formulario": {
+      "valor": 12
+    },
+    "coluna-rotulo": {
+      "valor": 150,
+      "uso": "Largura fixa da coluna de rótulos em todos os formulários."
+    },
+    "entre-botoes": {
+      "valor": 10,
+      "uso": "Barra de ações e rodapé de diálogos (8 entre botões de seleção de arquivo)."
+    },
+    "dialogo": {
+      "valor": "22 24 20 24",
+      "rodape": "14 24"
+    }
+  },
+  "raio": {
+    "controle": 8,
+    "cartao": 12,
+    "log": 10,
+    "selo": 14,
+    "status": 10,
+    "caixa-selecao": 5,
+    "progresso": 4,
+    "foco": 10,
+    "redondo": 999
+  },
+  "tamanho": {
+    "controle": 36,
+    "controle-pequeno": 30,
+    "botao-navy": 34,
+    "botao-navy-compacto": 26,
+    "botao-largura-min": 120,
+    "barra-titulo": 36,
+    "linha-destaque": 2,
+    "linha-destaque-dialogo": 3,
+    "rodape": 34,
+    "menu-lateral": 248,
+    "botao-janela": "46 x 32",
+    "caixa-selecao": 18,
+    "progresso": 8,
+    "rolagem": 10,
+    "tabela-cabecalho": 38,
+    "tabela-linha": 34,
+    "dialogo-mensagem": 460,
+    "dialogo-ativacao": 500,
+    "dialogo-config": 520,
+    "icone-app-barra": 20,
+    "icone-app-menu": 30,
+    "icone-dialogo": 40
+  },
+  "foco": {
+    "cor": "ciano",
+    "espessura": 2,
+    "afastamento": 3,
+    "campo": "borda azul de 2 px"
+  },
+  "estados-interacao": {
+    "hover": "troca de fundo (cor 'Tag')",
+    "pressionado": "opacidade 0.88",
+    "desabilitado": "opacidade 0.45"
+  },
+  "sombra": {
+    "nenhuma-em-cartao": "Cartões usam só borda de 1 px, sem sombra.",
+    "flutuante": {
+      "novo": true,
+      "valor": "0 8px 24px rgba(11,23,51,.16)",
+      "uso": "Apenas em elementos que flutuam: menus suspensos e notificações (toast)."
+    }
+  },
+  "movimento": {
+    "novo": true,
+    "rapido": "120ms",
+    "padrao": "180ms",
+    "curva": "cubic-bezier(.2,0,0,1)",
+    "regra": "Só cor/opacidade. Respeitar redução de movimento."
+  },
+  "proporcao-de-cor": {
+    "neutros": "60%",
+    "navy": "30%",
+    "azul": "8%",
+    "ciano": "2%",
+    "regra": "O ciano é tempero: só em detalhes, degradê e sobre navy."
+  },
+  "grade": {
+    "site": {
+      "largura-max": 1200,
+      "colunas": 12,
+      "calha": 24,
+      "margem": "24 (celular 16)"
+    },
+    "impresso": {
+      "margem-mm": 20,
+      "colunas": 6,
+      "calha-mm": 5
+    }
+  }
+}

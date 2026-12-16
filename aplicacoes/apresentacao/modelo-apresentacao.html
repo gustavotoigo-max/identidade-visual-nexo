@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modelo de apresentação · Nexotool</title>
+<!-- Slides 16:9 (1280 × 720). Edite o texto, abra no navegador e imprima em PDF
+     (Paisagem, margens: nenhuma, gráficos de fundo: ligado) para apresentar ou enviar. -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #CBD5E1; font-family: Inter, "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif; color: #0F172A; }
+  .slide { width: 1280px; height: 720px; margin: 24px auto; position: relative; overflow: hidden; background: #fff; padding: 72px 88px; break-after: page; }
+  @media print { body { background: none; } .slide { margin: 0; } }
+  h1, h2, h3 { font-family: "Inter Display", Inter, "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+  .sobre { font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #2563EB; margin-bottom: 18px; }
+  .escuro { background: linear-gradient(90deg, #0B1733 40%, rgba(11,23,51,.55)), url(../../marca/elementos/padrao-rede-navy.svg) right top / 480px, #0B1733; color: #F8FAFC; }
+  .escuro .sobre { color: #22D3EE; }
+  .escuro::after, .claro::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #2563EB, #22D3EE); }
+  .capa h1 { font-size: 64px; line-height: 1.05; max-width: 820px; }
+  .capa p { font-size: 22px; color: #A9B5C9; margin: 24px 0 0; max-width: 700px; }
+  .capa .logo { position: absolute; left: 88px; bottom: 64px; height: 48px; }
+  .capa .data { position: absolute; right: 88px; bottom: 72px; color: #94A3B8; font-size: 15px; }
+  .secao { display: flex; flex-direction: column; justify-content: center; }
+  .secao .num { font-family: "Inter Display", Inter, sans-serif; font-size: 120px; font-weight: 600; line-height: 1; background: linear-gradient(90deg, #2563EB, #22D3EE); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .secao h2 { font-size: 52px; margin-top: 12px; }
+  .cab { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cab img { height: 28px; }
+  .conteudo h2 { font-size: 40px; line-height: 1.15; max-width: 900px; }
+  .colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .cartao { border: 1px solid #E2E8F0; border-radius: 12px; padding: 28px; background: #fff; }
+  .cartao .ic { width: 44px; height: 44px; border-radius: 10px; background: #EFF6FF; color: #2563EB; display: grid; place-items: center; margin-bottom: 18px; }
+  .cartao h3 { font-size: 21px; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .cartao p { margin: 0; font-size: 16px; line-height: 1.55; color: #475569; }
+  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 64px; }
+  .numeros .v { font-family: "Inter Display", Inter, sans-serif; font-size: 72px; font-weight: 600; color: #0B1733; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .numeros .v small { font-size: 32px; color: #2563EB; }
+  .numeros .r { font-size: 16px; color: #475569; border-top: 2px solid #E2E8F0; padding-top: 12px; margin-top: 8px; }
+  .pag { position: absolute; right: 88px; bottom: 36px; font-size: 13px; color: #64748B; font-variant-numeric: tabular-nums; }
+  .fim { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .fim h2 { font-size: 56px; }
+  .fim p { font-size: 22px; color: #A9B5C9; margin-top: 16px; }
+  .fim img { height: 56px; margin-top: 56px; }
+</style>
+</head>
+<body>
+
+<section class="slide escuro capa">
+  <div class="sobre">Apresentação</div>
+  <h1>Título da apresentação em até duas linhas</h1>
+  <p>Subtítulo com o objetivo da apresentação, em uma frase.</p>
+  <img class="logo" src="../../marca/svg/nexotool-horizontal-negativo.svg" alt="Nexotool">
+  <div class="data">Dezembro de 2026</div>
+</section>
+
+<section class="slide claro secao">
+  <div class="num">01</div>
+  <h2>Nome da seção</h2>
+  <div class="pag">2</div>
+</section>
+
+<section class="slide claro conteudo">
+  <div class="cab"><div><div class="sobre">Contexto</div><h2>Uma ideia por slide, escrita como conclusão.</h2></div><img src="../../marca/svg/nexotool-simbolo-cor.svg" alt=""></div>
+  <div class="colunas">
+    <div class="cartao"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Analisar</h3><p>Texto curto, até três linhas, com o benefício e não a função.</p></div>
+    <div class="cartao"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 8.4a5 5 0 0 1-6.4 5.8l-6.6 6.6a1.9 1.9 0 0 1-2.7-2.7l6.6-6.6a5 5 0 0 1 5.8-6.4l-3 3 .4 2.9 2.9.4z"/></svg></div><h3>Reparar</h3><p>Use os ícones da pasta icones/, sempre em azul sobre fundo azul suave.</p></div>
+    <div class="cartao"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></div><h3>Exportar</h3><p>Três cartões por linha no máximo. Cartões sem sombra, só borda.</p></div>
+  </div>
+  <div class="pag">3</div>
+</section>
+
+<section class="slide claro conteudo">
+  <div class="cab"><div><div class="sobre">Resultados</div><h2>Números grandes, legenda curta.</h2></div><img src="../../marca/svg/nexotool-simbolo-cor.svg" alt=""></div>
+  <div class="numeros">
+    <div><div class="v">1.240<small> arq.</small></div><div class="r">analisados por execução</div></div>
+    <div><div class="v">98<small>%</small></div><div class="r">recuperados sem intervenção</div></div>
+    <div><div class="v">4<small> min</small></div><div class="r">tempo médio por pasta</div></div>
+  </div>
+  <div class="pag">4</div>
+</section>
+
+<section class="slide escuro fim">
+  <div class="sobre">Obrigado</div>
+  <h2>Vamos conversar?</h2>
+  <p>nome@nexotool.com.br · nexotool.com.br</p>
+  <img src="../../marca/svg/nexotool-horizontal-negativo.svg" alt="Nexotool">
+</section>
+
+</body>
+</html>

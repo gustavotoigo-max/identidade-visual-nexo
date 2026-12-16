@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Papel timbrado · Nexotool</title>
+<!-- Abra no navegador e use Imprimir > Salvar como PDF (A4, margens: nenhuma, gráficos de fundo: ligado). -->
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #E2E8F0; }
+  body { font-family: Inter, "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif; color: #0F172A; }
+  .folha { width: 210mm; height: 297mm; margin: 10mm auto; background: #fff; position: relative; padding: 20mm 20mm 28mm; display: flex; flex-direction: column; }
+  @media print { html, body { background: #fff; } .folha { margin: 0; } }
+  .topo { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 6mm; }
+  .topo img { height: 11mm; }
+  .topo .ref { font-size: 8.5pt; color: #64748B; text-align: right; line-height: 1.5; }
+  .linha { height: 1.2mm; background: linear-gradient(90deg, #2563EB, #22D3EE); border-radius: 1mm; width: 28mm; }
+  .conteudo { flex: 1; padding-top: 14mm; font-size: 10.5pt; line-height: 1.6; }
+  .conteudo h1 { font-family: "Inter Display", Inter, "Segoe UI", sans-serif; font-weight: 600; font-size: 18pt; letter-spacing: -0.01em; color: #0B1733; margin: 0 0 2mm; }
+  .sobre { font-size: 8pt; font-weight: 600; letter-spacing: .08em; color: #2563EB; text-transform: uppercase; margin-bottom: 3mm; }
+  .conteudo p { margin: 0 0 4mm; max-width: 150mm; }
+  .assinatura { margin-top: 12mm; }
+  .assinatura b { font-weight: 600; display: block; }
+  .assinatura span { color: #475569; font-size: 9.5pt; }
+  .rodape { position: absolute; left: 0; right: 0; bottom: 0; height: 18mm; background: #0B1733; color: #94A3B8; font-size: 8pt; display: flex; align-items: center; justify-content: space-between; padding: 0 20mm; }
+  .rodape::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: .8mm; background: linear-gradient(90deg, #2563EB, #22D3EE); }
+  .rodape b { color: #F8FAFC; font-weight: 600; }
+  .rodape a { color: #22D3EE; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="folha">
+  <div class="topo">
+    <img src="../../marca/svg/nexotool-horizontal-cor.svg" alt="Nexotool">
+    <div class="ref">Documento nº 000/2026<br>Cidade, 16 de dezembro de 2026</div>
+  </div>
+  <div class="linha"></div>
+  <div class="conteudo">
+    <div class="sobre">Comunicado</div>
+    <h1>Título do documento</h1>
+    <p>Prezado(a) cliente,</p>
+    <p>Este é o modelo de papel timbrado da Nexotool. O texto corrido usa Inter (ou Segoe UI) em 10,5 pt com entrelinha de 1,6. Títulos usam Inter Display SemiBold em azul-marinho. Mantenha a margem de 20 mm e use no máximo uma cor de destaque (azul) no corpo do texto.</p>
+    <p>Parágrafos curtos, frases diretas e verbos no início das instruções. Destaques em <b style="font-weight:600">SemiBold</b>, nunca sublinhado.</p>
+    <div class="assinatura"><b>Nome Sobrenome</b><span>Cargo · Nexotool</span></div>
+  </div>
+  <div class="rodape">
+    <div><b>Nexotool</b> · Ferramentas que conectam o seu trabalho.</div>
+    <div>contato@nexotool.com.br · <a href="https://www.nexotool.com.br">nexotool.com.br</a></div>
+  </div>
+</div>
+</body>
+</html>
