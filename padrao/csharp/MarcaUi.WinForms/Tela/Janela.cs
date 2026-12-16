@@ -65,22 +65,22 @@ public class JanelaPadrao : Form
     }
 
     /// <summary>Página única (ou a primeira seção). Margem 24, cartões empilhados com 16 entre eles.</summary>
-    public FlowLayoutPanel Conteudo { get; }
+    public Pilha Conteudo { get; }
 
-    private FlowLayoutPanel NovaPagina()
+    private Pilha NovaPagina()
     {
         int m = (int)Padrao.Item(0, "conteudo", "margem");
         var rolagem = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(m), Visible = _secoes.Count == 0 };
         var pilha = new PilhaDeCartoes();
         rolagem.Controls.Add(pilha);
-        rolagem.Resize += (_, _) => pilha.Width = rolagem.ClientSize.Width - rolagem.Padding.Horizontal;
+        rolagem.Resize += (_, _) => pilha.DefinirLargura(rolagem.ClientSize.Width - rolagem.Padding.Horizontal);
         _paginas.Controls.Add(rolagem);
         _secoes.Add(rolagem);
         return pilha;
     }
 
     /// <summary>Mais uma seção no menu lateral; o menu aparece a partir da segunda.</summary>
-    public FlowLayoutPanel AdicionarSecao(string texto, Image? icone = null)
+    public Pilha AdicionarSecao(string texto, Image? icone = null)
     {
         var pagina = Menu.Quantidade == 0 ? Conteudo : NovaPagina();
         Menu.Adicionar(texto, icone);
@@ -94,11 +94,10 @@ public class JanelaPadrao : Form
     }
 
     /// <summary>Título 22/600 e subtítulo da página.</summary>
-    public static void TituloPagina(FlowLayoutPanel pagina, string titulo, string subtitulo = "")
+    public static void TituloPagina(Pilha pagina, string titulo, string subtitulo = "")
     {
-        pagina.Controls.Add(new Label { Text = titulo, Tag = "tituloPagina", AutoSize = true, Margin = new Padding(0, 0, 0, subtitulo.Length > 0 ? 4 : Padrao.Int("conteudo", "titulo-ao-primeiro-cartao")) });
-        if (subtitulo.Length > 0)
-            pagina.Controls.Add(new Label { Text = subtitulo, Tag = "subtitulo", AutoSize = true, Margin = new Padding(0, 0, 0, Padrao.Int("conteudo", "titulo-ao-primeiro-cartao")) });
+        pagina.Controls.Add(new Label { Text = titulo, Tag = "tituloPagina", AutoSize = true });
+        if (subtitulo.Length > 0) pagina.Controls.Add(new Label { Text = subtitulo, Tag = "subtitulo", AutoSize = true });
     }
 
     protected override void OnLoad(EventArgs e)
@@ -178,20 +177,57 @@ public class JanelaPadrao : Form
     }
 }
 
-/// <summary>Coluna de cartões que ocupa a largura da página (16 px entre eles).</summary>
-public sealed class PilhaDeCartoes : FlowLayoutPanel
+/// <summary>
+/// Pilha vertical do padrão (página e interior dos cartões): os filhos entram de cima para baixo, na ordem em que são
+/// adicionados, e ocupam a largura toda. Rótulos e botões com AutoSize mantêm a largura natural (rótulos quebram linha
+/// na largura da pilha). Use o Tag "natural" para manter qualquer controle na largura própria.
+/// </summary>
+public class Pilha : FlowLayoutPanel
 {
-    public PilhaDeCartoes()
+    public Pilha()
     {
         FlowDirection = FlowDirection.TopDown; WrapContents = false; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         Margin = Padding.Empty; Padding = Padding.Empty;
-        ControlAdded += (_, e) => Ajustar(e.Control!);
-        Resize += (_, _) => { foreach (Control c in Controls) Ajustar(c); };
+        ControlAdded += (_, _) => AjustarTodos();
+        ControlRemoved += (_, _) => AjustarTodos();
+        SizeChanged += (_, _) => AjustarTodos();
     }
+
+    private void AjustarTodos() { foreach (Control c in Controls) Ajustar(c); }
+
+    /// <summary>Largura fixa da pilha (a página chama ao redimensionar).</summary>
+    public void DefinirLargura(int largura)
+    {
+        MinimumSize = new Size(largura, 0);
+        MaximumSize = new Size(largura, 0);
+        AjustarTodos();
+    }
+
+    protected virtual int Espaco(Control c) => Padrao.Int("formulario", "entre-linhas");
 
     private void Ajustar(Control c)
     {
-        if (c is Cartao) { c.Width = Width; c.Margin = new Padding(0, 0, 0, Padrao.Int("conteudo", "entre-cartoes")); }
+        int w = Math.Max(0, (MaximumSize.Width > 0 ? MaximumSize.Width : ClientSize.Width) - Padding.Horizontal);
+        if (w <= 0) return;
+        c.Margin = new Padding(0, 0, 0, Controls.GetChildIndex(c) == Controls.Count - 1 ? 0 : Espaco(c));
+        if (c.Tag as string == "natural" || c is Button || c is CheckBox || c is RadioButton) return;
+        if (c is Label { AutoSize: true } l) { l.MaximumSize = new Size(w, 0); return; }
+        if (c is Pilha p) { p.DefinirLargura(w); return; }
+        if (c.AutoSize) { c.MinimumSize = new Size(w, c.MinimumSize.Height); c.MaximumSize = new Size(w, 0); }
+        else c.Width = w;
+    }
+}
+
+/// <summary>Página: cartões empilhados com 16 px entre eles.</summary>
+public sealed class PilhaDeCartoes : Pilha
+{
+    protected override int Espaco(Control c)
+    {
+        int i = Controls.GetChildIndex(c);
+        var proximo = i + 1 < Controls.Count ? Controls[i + 1] : null;
+        if (c is Cartao) return Padrao.Int("conteudo", "entre-cartoes");
+        // título → subtítulo: 4; título ou subtítulo → primeiro cartão: 16
+        return proximo is Label { Tag: "subtitulo" } ? 4 : Padrao.Int("conteudo", "titulo-ao-primeiro-cartao");
     }
 }
 
@@ -377,20 +413,21 @@ public sealed class BarraProgresso : Control, IControlePadrao
     }
 }
 
-/// <summary>Cartão do padrão: superfície, borda de 1 px, raio da marca, padding 20; título opcional em rótulo de seção.</summary>
-public class Cartao : Panel, IControlePadrao
+/// <summary>
+/// Cartão do padrão: superfície, borda de 1 px, raio da marca, padding 20; título opcional em rótulo de seção.
+/// Os controles entram de cima para baixo na ordem em que são adicionados (é uma <see cref="Pilha"/>).
+/// </summary>
+public class Cartao : Pilha, IControlePadrao
 {
     public Label? Titulo { get; }
 
     public Cartao(string titulo = "")
     {
-        int pad = Padrao.Int("cartao", "padding");
-        Padding = new Padding(pad);
-        AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        Padding = new Padding(Padrao.Int("cartao", "padding"));
         SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
         if (titulo.Length > 0)
         {
-            Titulo = new Label { Text = titulo.ToUpperInvariant(), Tag = "rotuloSecao", AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(0, 0, 0, Padrao.Int("formulario", "entre-linhas")) };
+            Titulo = new Label { Text = titulo.ToUpperInvariant(), Tag = "rotuloSecao", AutoSize = true };
             Controls.Add(Titulo);
         }
     }
@@ -414,7 +451,7 @@ public sealed class Formulario : TableLayoutPanel
 {
     public Formulario()
     {
-        ColumnCount = 2; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Dock = DockStyle.Top;
+        ColumnCount = 2; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Padrao.Int("formulario", "coluna-de-rotulos")));
         ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Margin = Padding.Empty; Padding = Padding.Empty;

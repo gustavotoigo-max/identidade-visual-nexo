@@ -202,11 +202,17 @@ public static class Tema
                 p.BackColor = Color.Transparent;
                 break;
             case Panel or TableLayoutPanel or FlowLayoutPanel or SplitContainer or TabPage or UserControl:
-                c.BackColor = c.Parent is Cartao ? C("superficie") : C("fundo");
+                c.BackColor = DentroDeCartao(c) ? C("superficie") : C("fundo");
                 c.ForeColor = C("texto");
                 break;
         }
         foreach (Control filho in c.Controls) Aplicar(filho);
+    }
+
+    private static bool DentroDeCartao(Control c)
+    {
+        for (var p = c.Parent; p != null; p = p.Parent) if (p is Cartao) return true;
+        return false;
     }
 
     public static void AplicarBotao(Button b)
@@ -225,7 +231,7 @@ public static class Tema
         {
             case "primario": fundo = C("acao"); texto = Branco; borda = C("acao"); hover = C("acao-hover"); break;
             case "perigo": fundo = C("erro"); texto = Branco; borda = C("erro"); hover = ControlPaint.Dark(C("erro"), 0.05f); break;
-            case "link": fundo = b.Parent?.BackColor ?? C("fundo"); texto = C("acao"); borda = fundo; hover = fundo; break;
+            case "link": fundo = DentroDeCartao(b) ? C("superficie") : b.Parent?.BackColor ?? C("fundo"); texto = C("acao"); borda = fundo; hover = fundo; break;
             default: fundo = C("superficie"); texto = C("texto"); borda = C("borda-campo"); hover = C("fundo"); break;
         }
         if (!b.Enabled) { texto = Misturar(texto, fundo, 0.45); borda = Misturar(borda, fundo, 0.45); }

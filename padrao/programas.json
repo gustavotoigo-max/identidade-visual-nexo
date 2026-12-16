@@ -1,0 +1,14 @@
+{
+  "$descricao": "Softwares do conjunto. 'executavel' é o nome do .exe nas duas marcas; 'produto' é o id no site Nexotool (win-portal); 'glifo' é o desenho do ícone em padrao/icones.",
+  "programas": [
+    { "id": "fbrecovery", "nome": "FbRecovery", "executavel": "FbRecovery", "produto": "fbrecovery", "repositorio": "FbRecovery", "glifo": "banco-firebird" },
+    { "id": "sqlrecovery", "nome": "Nexo SQL Recovery", "executavel": "NexoSqlRecovery", "produto": "sqlrecovery", "repositorio": "nexo-sql-recovery", "glifo": "banco-sql" },
+    { "id": "hexcompare", "nome": "HexCompare", "executavel": "HexCompare", "produto": "hexcompare", "repositorio": "HexCompare", "glifo": "comparar" },
+    { "id": "nexovideo", "nome": "NexoVideo", "executavel": "NexoVideo", "produto": "nexovideo", "repositorio": "NexoVideo", "glifo": "video" },
+    { "id": "driveflow", "nome": "DriveFlow", "executavel": "DriveFlow", "produto": "driveflow", "repositorio": "DriveFlow", "glifo": "nuvem-envio" },
+    { "id": "supercopy", "nome": "SuperCopy", "executavel": "SuperCopy", "produto": "supercopy", "repositorio": "super-copy", "glifo": "copia" },
+    { "id": "gerador-de-listagem", "nome": "Gerador de Listagem", "executavel": "GeradorListagem", "produto": "gerador-de-listagem", "repositorio": "Gerador-de-Listagem", "glifo": "listagem" },
+    { "id": "nexodvr", "nome": "NexoDVR", "executavel": "NexoDVR", "produto": "nexodvr", "repositorio": "DVR-RevoceryTool", "glifo": "camera" },
+    { "id": "fdb-recovery", "nome": "FDB Recovery", "executavel": "FdbRecovery", "produto": "fdb-recovery", "repositorio": "FDB-Recovery", "glifo": "banco-reparo" }
+  ]
+}

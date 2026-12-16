@@ -24,11 +24,17 @@ internal static class Program
             janela.Size = new Size(1200, 800);
             janela.Shown += (_, _) =>
             {
-                Application.DoEvents();
-                using var bmp = new Bitmap(janela.Width, janela.Height);
-                janela.DrawToBitmap(bmp, new Rectangle(Point.Empty, janela.Size));
-                bmp.Save(args[i + 1]);
-                janela.Close();
+                // espera o layout e a pintura; copia da tela só a área do programa (sem moldura do sistema)
+                var t = new System.Windows.Forms.Timer { Interval = 1500 };
+                t.Tick += (_, _) =>
+                {
+                    t.Dispose();
+                    using var bmp = new Bitmap(janela.ClientSize.Width, janela.ClientSize.Height);
+                    using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(janela.PointToScreen(Point.Empty), Point.Empty, janela.ClientSize);
+                    bmp.Save(args[i + 1]);
+                    janela.Close();
+                };
+                t.Start();
             };
         }
         Application.Run(janela);
@@ -54,24 +60,21 @@ internal static class Program
         modo.SelectedIndex = 0;
         form.Linha("Modo", modo);
         form.Linha("", new CheckBox { Text = "Abrir a pasta ao terminar", AutoSize = true });
-        var botoes = new FlowLayoutPanel { Dock = DockStyle.Top, FlowDirection = FlowDirection.RightToLeft, AutoSize = true };
+        entrada.Controls.Add(form);
+        var botoes = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Margin = Padding.Empty };
         botoes.Controls.Add(new Button { Text = "Iniciar", Tag = "primario", AutoSize = true, Margin = new Padding(10, 0, 0, 0) });
         botoes.Controls.Add(new Button { Text = "Cancelar", AutoSize = true, Margin = Padding.Empty });
         entrada.Controls.Add(botoes);
-        entrada.Controls.Add(form);
-        if (entrada.Titulo != null) entrada.Controls.SetChildIndex(entrada.Titulo, entrada.Controls.Count - 1);
         p.Controls.Add(entrada);
 
         var progresso = new Cartao("Progresso");
-        progresso.Controls.Add(new Label { Text = "1.248 de 2.010 arquivos verificados · 12 reparados", Tag = "secundario", AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(0, 8, 0, 0) });
-        progresso.Controls.Add(new BarraProgresso { Valor = 0.62, Dock = DockStyle.Top });
-        if (progresso.Titulo != null) progresso.Controls.SetChildIndex(progresso.Titulo, progresso.Controls.Count - 1);
+        progresso.Controls.Add(new BarraProgresso { Valor = 0.62 });
+        progresso.Controls.Add(new Label { Text = "1.248 de 2.010 arquivos verificados · 12 reparados", Tag = "secundario", AutoSize = true });
         p.Controls.Add(progresso);
 
         var resultados = new Cartao("Resultados");
-        resultados.Controls.Add(new TextBox { Multiline = true, Tag = "log", Height = 96, Dock = DockStyle.Top, ReadOnly = true,
+        resultados.Controls.Add(new TextBox { Multiline = true, Tag = "log", Height = 96, ReadOnly = true,
             Text = "17:02:11  Lendo índice…\r\n17:02:14  12 arquivos reparados\r\n17:02:15  Relatório salvo em E:\\saida\\relatorio.html" });
-        if (resultados.Titulo != null) resultados.Controls.SetChildIndex(resultados.Titulo, resultados.Controls.Count - 1);
         p.Controls.Add(resultados);
 
         j.FaixaAtualizacao.Mostrar(new VersaoNova(new Version(1, 4, 0), "https://exemplo", new ArquivoAtualizacao("x", "x", 0, ""), null));
