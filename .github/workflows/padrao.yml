@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - run: dotnet test padrao/csharp/MarcaUi.Testes
-      - name: Compilar e capturar as duas marcas
+      - name: Compilar e capturar as duas marcas (WinForms e WPF)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force capturas-ci | Out-Null
@@ -40,6 +40,14 @@ jobs:
             foreach ($tema in "claro", "escuro") {
               $p = Start-Process "saida/$marca/ProgramaExemplo.exe" -ArgumentList "--captura", "$PWD/capturas-ci/winforms-$marca-$tema.png", $tema -PassThru
               if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela de exemplo não fechou" }
+            }
+            dotnet build padrao/csharp/MarcaUi.Wpf.Exemplo -c Release -p:Marca=$marca -o "saida-wpf/$marca" -warnaserror
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            foreach ($tema in "claro", "escuro") {
+              $p = Start-Process "saida-wpf/$marca/ProgramaExemploWpf.exe" -ArgumentList "--captura", "$PWD/capturas-ci/wpf-$marca-$tema.png", $tema -PassThru
+              if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "a janela de exemplo WPF não fechou" }
+              if (Test-Path "capturas-ci/wpf-$marca-$tema.png.erro.txt") { Get-Content "capturas-ci/wpf-$marca-$tema.png.erro.txt" }
+              if (-not (Test-Path "capturas-ci/wpf-$marca-$tema.png")) { throw "a janela de exemplo WPF não gerou a captura ($marca, $tema)" }
             }
           }
           Get-ChildItem capturas-ci
