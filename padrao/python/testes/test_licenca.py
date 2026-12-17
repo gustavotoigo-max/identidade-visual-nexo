@@ -182,6 +182,8 @@ def test_remover():
 
 def test_paginas_do_site(monkeypatch):
     monkeypatch.delenv("NEXOTOOL_SITE", raising=False)
-    assert L.pagina_do_produto("supercopy") == "https://win-portal.vercel.app/pt/solucoes/supercopy"
+    assert L.pagina_do_produto("supercopy") == "https://www.nexotool.com.br/pt/solucoes/supercopy"
+    assert L.pagina_da_conta() == "https://www.nexotool.com.br/pt/dashboard"
+    assert L.site() == "https://win-portal.vercel.app"
     monkeypatch.setenv("NEXOTOOL_SITE", "https://teste.local/")
     assert L.pagina_da_conta() == "https://teste.local/pt/dashboard"
