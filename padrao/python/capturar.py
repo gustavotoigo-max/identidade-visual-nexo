@@ -18,7 +18,7 @@ for marca in ("nexotool", "datarestore"):
         app.processEvents()
         j.grab().save(str(saida / f"exemplo-{marca}-{'escuro' if escuro else 'claro'}.png"))
         j.close()
-# painel de licença (só na Nexotool): sem acesso salvo, pede o login pelo navegador
+# painel de licença (só na Nexotool): sem licença salva, pede e-mail e chave
 _, j = exemplo.montar(False, "nexotool", com_licenca=True)
 j.resize(1200, 800)
 j.show()

@@ -61,8 +61,8 @@ antes de executar.
 ## Licença (só na marca Nexotool)
 
 `janela.exigir_licenca("<produto>")` antes de `show()`. Na Nexotool, um painel cobre o menu e as
-páginas até a conta do site ter licença ativa (login pelo navegador com código, sessão única no
-servidor NPAPcore, sinal de vida). Na Datarestore não faz nada. Antes de uma operação protegida,
+páginas até a licença ser ativada com o e-mail da conta e a chave do site (`/api/ativar`, licença
+assinada, revalidação em segundo plano, até 30 dias sem internet). Na Datarestore não faz nada. Antes de uma operação protegida,
 confira `janela.licenca_liberada`. Regras e textos iguais aos das bibliotecas C# (`marca_ui/licenca.py`).
 
 ## Conferir
