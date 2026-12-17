@@ -244,8 +244,8 @@ public class LicencaTestes
     [Fact]
     public void Enderecos_do_site()
     {
-        Assert.Equal("https://win-portal.vercel.app/pt/solucoes/supercopy", Licenciamento.PaginaDoProduto("supercopy"));
-        Assert.Equal("https://win-portal.vercel.app/pt/dashboard", Licenciamento.PaginaDaConta);
+        Assert.Equal("https://www.nexotool.com.br/pt/solucoes/supercopy", Licenciamento.PaginaDoProduto("supercopy"));
+        Assert.Equal("https://www.nexotool.com.br/pt/dashboard", Licenciamento.PaginaDaConta);
         Assert.Equal(64, Computador.Id().Length);
     }
 
