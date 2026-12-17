@@ -1,176 +1,187 @@
-"""Regras da licença (marca_ui.licenca) sem rede: um servidor de mentira responde no lugar do NPAPcore."""
-import threading
+"""Regras da licença (marca_ui.licenca) sem rede: um site de mentira assina as respostas como o win-portal."""
+import base64
+from datetime import datetime, timedelta, timezone
 
 import pytest
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from marca_ui import licenca as L
 
+AGORA = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+CHAVE_PRIVADA = Ed25519PrivateKey.generate()
+CHAVE_PUBLICA = base64.b64encode(CHAVE_PRIVADA.public_key().public_bytes(
+    serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)).decode()
+COMPUTADOR = "c" * 64
 
-class Relogio:
+
+def utc(d):
+    return d.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def resposta(produto="supercopy", maquina=COMPUTADOR, quando=AGORA, assinar=CHAVE_PRIVADA, **extra):
+    lic = {"license_id": "L1", "activation_id": "A1", "app_id": L.APP_ID, "product_id": produto,
+           "software": "SuperCopy", "email": "cliente@exemplo.com", "license_key_sha256": "x", "machine_id": maquina,
+           "software_version": "1.0.0", "issued_at_utc": utc(quando), "expires_at_utc": None,
+           "last_validation_utc": utc(quando), "last_server_validation_utc": utc(quando), "status": "ACTIVE",
+           "revoked": False, "revoked_at_utc": None, "offline_allowed": True, "offline_max_days": 30,
+           "features": ["core"], "nome": "Ação"}
+    lic.update(extra)
+    assinatura = base64.b64encode(assinar.sign(L.json_canonico(lic))).decode()
+    return {"ok": True, "status": "ACTIVE", "message": "Licenca valida.", "license": lic, "signature": assinatura}
+
+
+class Site:
     def __init__(self):
-        self.t = 1000.0
+        self.respostas = {"ativar": resposta(), "revalidar": resposta()}
+        self.chamadas = []
 
-    def __call__(self):
-        return self.t
+    def _r(self, nome, corpo):
+        self.chamadas.append((nome, corpo))
+        r = self.respostas[nome]
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+    def ativar(self, corpo):
+        return self._r("ativar", corpo)
+
+    def revalidar(self, corpo):
+        return self._r("revalidar", corpo)
 
 
-class ArmazemMemoria(L.ArmazemToken):
+class Arquivo(L.ArquivoLicenca):
     def __init__(self, valor=None):
         self.valor = valor
 
     def carregar(self):
         return self.valor
 
-    def salvar(self, refresh):
-        self.valor = refresh
+    def salvar(self, r):
+        self.valor = r
 
-    def limpar(self):
+    def apagar(self):
         self.valor = None
 
 
-class Servidor:
-    """Responde como o NPAPcore; `falhas[nome]` = ErroNpap a lançar naquela chamada."""
-
-    def __init__(self):
-        self.falhas = {}
-        self.ultimo_conflito = None
-        self.chamadas = []
-
-    def _talvez(self, nome):
-        self.chamadas.append(nome)
-        if nome in self.falhas:
-            raise self.falhas[nome]
-
-    def renovar(self, refresh, aparelho):
-        self._talvez("renovar")
-        return L.Tokens("acesso", 600, "refresh-novo", 300)
-
-    def abrir_sessao(self, acesso):
-        self._talvez("abrir_sessao")
-        return L.Sessao("s1", 1, 60)
-
-    def pedir_codigo(self, aparelho, rotulo):
-        self._talvez("pedir_codigo")
-        return L.PedidoLogin("dc", "ABCD-EFGH", "https://site/ativar", "https://site/ativar?c=ABCD-EFGH", 600, 1)
-
-    def consultar_token(self, dc, aparelho):
-        self._talvez("consultar_token")
-        return L.Tokens("acesso", 600, "refresh-login", 300)
-
-    def sinal_de_vida(self, acesso, s):
-        self._talvez("sinal_de_vida")
-
-    def fechar_sessao(self, acesso, s, tempo=3):
-        self._talvez("fechar_sessao")
-
-    def sair(self, acesso, tempo=5):
-        self._talvez("sair")
-
-
-def _guarda(refresh=None):
-    srv, arm, rel = Servidor(), ArmazemMemoria(refresh), Relogio()
-    g = L.GuardaLicenca(srv, arm, ("id", "PC-01"), "NexoVideo", relogio=rel)
-    return g, srv, arm, rel
-
-
-def test_interpretar_endereco():
-    assert L.interpretar("192.168.0.50:5080") == "http://192.168.0.50:5080/"
-    assert L.interpretar(" https://x.ts.net ") == "https://x.ts.net/"
-    assert L.interpretar("ftp://x") is None
-    assert L.interpretar("") is None
+def nova(site=None, arquivo=None, agora=AGORA):
+    return L.Licenca("supercopy", "SuperCopy", "1.0.0", cliente=site or Site(), arquivo=arquivo or Arquivo(),
+                     computador=COMPUTADOR, agora=lambda: agora, chave_publica=CHAVE_PUBLICA)
 
 
 def test_licenca_so_na_nexotool(monkeypatch):
-    monkeypatch.setenv("MARCA", "nexotool")
-    assert L.exigida()
-    monkeypatch.setenv("MARCA", "datarestore")
+    monkeypatch.setattr(L, "marca_atual", lambda: "datarestore")
     assert not L.exigida()
+    monkeypatch.setattr(L, "marca_atual", lambda: "nexotool")
+    assert L.exigida()
 
 
-def test_sem_acesso_salvo_pede_login():
-    g, srv, _, _ = _guarda()
-    assert g.retomar().estado == L.ENTRAR
-    assert not g.autorizada
-    assert srv.chamadas == []
+def test_json_canonico_igual_ao_do_site():
+    assert L.json_canonico({"b": 1, "a": {"d": None, "c": "Ação"}}) == '{"a":{"c":"Ação","d":null},"b":1}'.encode()
 
 
-def test_retoma_e_abre_sessao():
-    g, _, arm, _ = _guarda("refresh-antigo")
-    vistos = []
-    g.ao_mudar = vistos.append
-    try:
-        assert g.retomar().estado == L.AUTORIZADO
-        assert g.autorizada
-        assert arm.valor == "refresh-novo"
-        assert vistos[-1].estado == L.AUTORIZADO
-    finally:
-        g.fechar()
+def test_sem_licenca_pede_a_chave():
+    st = nova().retomar()
+    assert st.estado == L.ATIVAR and not st.codigo
 
 
-def test_acesso_vence_sem_renovar():
-    g, _, _, rel = _guarda("r")
-    try:
-        g.retomar()
-        rel.t += 600  # passou da validade (10 min menos a margem)
-        assert not g.autorizada
-    finally:
-        g.fechar()
+def test_ativar_envia_o_contrato_e_salva():
+    site, arq = Site(), Arquivo()
+    lic = nova(site, arq)
+    st = lic.ativar(" Cliente@Exemplo.com ", "win-aaaa-bbbb-cccc-dddd")
+    assert st.estado == L.AUTORIZADO and lic.autorizada and lic.email == "cliente@exemplo.com"
+    nome, corpo = site.chamadas[0]
+    assert nome == "ativar"
+    assert corpo["software"] == "supercopy" and corpo["app_id"] == L.APP_ID
+    assert corpo["license_key"] == "WIN-AAAA-BBBB-CCCC-DDDD" and corpo["email"] == "cliente@exemplo.com"
+    assert corpo["machine_id"] == COMPUTADOR
+    assert arq.valor["license"]["license_id"] == "L1"
 
 
-def test_sem_rede_na_abertura_nao_libera():
-    g, srv, arm, _ = _guarda("r")
-    srv.falhas["renovar"] = L.ErroNpap(0, "NETWORK", "sem rede")
-    assert g.retomar().estado == L.SEM_COMUNICACAO
-    assert not g.autorizada
-    assert arm.valor == "r"  # mantém o acesso salvo para tentar de novo
+@pytest.mark.parametrize("email,chave,codigo", [("sem-arroba", "WIN-1", "EMAIL"), ("a@b.com", " ", "CHAVE")])
+def test_ativar_confere_os_campos(email, chave, codigo):
+    site = Site()
+    st = nova(site).ativar(email, chave)
+    assert st.estado == L.ATIVAR and st.codigo == codigo and not site.chamadas
 
 
-def test_conta_em_uso():
-    g, srv, _, _ = _guarda("r")
-    srv.falhas["abrir_sessao"] = L.ErroNpap(409, "SESSION_ALREADY_ACTIVE", "em uso")
-    srv.ultimo_conflito = L.Conflito("PC-LOJA", None)
-    st = g.retomar()
-    assert st.estado == L.CONFLITO and "PC-LOJA" in st.mensagem
+def test_ativar_recusada_mostra_a_mensagem():
+    site = Site()
+    site.respostas["ativar"] = L.Recusa("ACTIVATION_LIMIT_REACHED", L.MENSAGENS["ACTIVATION_LIMIT_REACHED"])
+    st = nova(site).ativar("a@b.com", "WIN-1")
+    assert st.estado == L.ATIVAR and "Minha conta" in st.mensagem
 
 
-@pytest.mark.parametrize("codigo,estado", [
-    ("NO_LICENSE", L.NEGADO), ("DEVICE_LIMIT_REACHED", L.NEGADO), ("DEVICE_REVOKED", L.NEGADO),
-    ("REFRESH_TOKEN_REUSED", L.ENTRAR), ("TOKEN_REVOKED", L.ENTRAR),
+def test_ativar_sem_internet():
+    site = Site()
+    site.respostas["ativar"] = L.SemComunicacao("offline")
+    st = nova(site).ativar("a@b.com", "WIN-1")
+    assert st.estado == L.ATIVAR and st.codigo == "NETWORK"
+
+
+@pytest.mark.parametrize("ruim", [
+    resposta(assinar=Ed25519PrivateKey.generate()),
+    resposta(produto="hexcompare"),
+    resposta(maquina="outro"),
 ])
-def test_recusas_apagam_o_acesso(codigo, estado):
-    g, srv, arm, _ = _guarda("r")
-    srv.falhas["renovar"] = L.ErroNpap(403, codigo, "recusado")
-    assert g.retomar().estado == estado
-    assert arm.valor is None
+def test_ativar_rejeita_resposta_que_nao_vale(ruim):
+    site, arq = Site(), Arquivo()
+    site.respostas["ativar"] = ruim
+    st = nova(site, arq).ativar("cliente@exemplo.com", "WIN-1")
+    assert st.estado == L.ATIVAR and arq.valor is None
 
 
-def test_sem_licenca_cita_o_programa():
-    g, srv, _, _ = _guarda("r")
-    srv.falhas["abrir_sessao"] = L.ErroNpap(403, "NO_LICENSE", "x")
-    assert "NexoVideo" in g.retomar().mensagem
+def test_abre_com_a_licenca_salva_e_revalida():
+    site, arq = Site(), Arquivo(resposta(quando=AGORA - timedelta(days=3)))
+    st = nova(site, arq).retomar(revalidar_em_fundo=False)
+    assert st.estado == L.AUTORIZADO
+    nome, corpo = site.chamadas[0]
+    assert nome == "revalidar" and corpo["license_id"] == "L1" and corpo["activation_id"] == "A1"
+    assert arq.valor["license"]["last_validation_utc"] == utc(AGORA)
 
 
-def test_login_pelo_navegador():
-    g, _, arm, _ = _guarda()
-    pedido = g.iniciar_login()
-    assert pedido.user_code == "ABCD-EFGH"
-    try:
-        assert g.concluir_login(pedido).estado == L.AUTORIZADO
-        assert arm.valor == "refresh-login"
-    finally:
-        g.fechar()
+def test_sem_internet_dentro_do_prazo_continua_liberado():
+    site, arq = Site(), Arquivo(resposta(quando=AGORA - timedelta(days=29)))
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
+    assert nova(site, arq).retomar(revalidar_em_fundo=False).estado == L.AUTORIZADO
 
 
-def test_login_cancelado():
-    g, srv, _, _ = _guarda()
-    srv.falhas["consultar_token"] = L.ErroNpap(400, "AUTHORIZATION_PENDING", "aguardando")
-    cancelar = threading.Event()
-    cancelar.set()
-    assert g.concluir_login(g.iniciar_login(), cancelar) is None
+def test_sem_internet_fora_do_prazo_bloqueia_sem_apagar():
+    site, arq = Site(), Arquivo(resposta(quando=AGORA - timedelta(days=31)))
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
+    st = nova(site, arq).retomar()
+    assert st.estado == L.SEM_COMUNICACAO and arq.valor is not None
 
 
-def test_sair_da_conta():
-    g, srv, arm, _ = _guarda("r")
-    g.retomar()
-    g.sair()
-    assert arm.valor is None and g.situacao.estado == L.ENTRAR and "sair" in srv.chamadas
+@pytest.mark.parametrize("codigo", ["LICENSE_REVOKED", "INVALID_ACTIVATION", "LICENSE_EXPIRED"])
+def test_recusa_definitiva_apaga_e_pede_a_chave(codigo):
+    site, arq = Site(), Arquivo(resposta())
+    site.respostas["revalidar"] = L.Recusa(codigo, "x")
+    st = nova(site, arq).retomar(revalidar_em_fundo=False)
+    assert st.estado == L.ATIVAR and arq.valor is None
+
+
+def test_licenca_salva_de_outro_computador_e_apagada():
+    site, arq = Site(), Arquivo(resposta(maquina="outro"))
+    st = nova(site, arq).retomar()
+    assert st.estado == L.ATIVAR and arq.valor is None and not site.chamadas
+
+
+def test_licenca_vencida_e_apagada():
+    arq = Arquivo(resposta(expires_at_utc=utc(AGORA - timedelta(days=1))))
+    assert nova(arquivo=arq).retomar().estado == L.ATIVAR and arq.valor is None
+
+
+def test_remover():
+    arq = Arquivo(resposta())
+    lic = nova(arquivo=arq)
+    lic.retomar(revalidar_em_fundo=False)
+    lic.remover()
+    assert not lic.autorizada and arq.valor is None
+
+
+def test_paginas_do_site(monkeypatch):
+    monkeypatch.delenv("NEXOTOOL_SITE", raising=False)
+    assert L.pagina_do_produto("supercopy") == "https://win-portal.vercel.app/pt/solucoes/supercopy"
+    monkeypatch.setenv("NEXOTOOL_SITE", "https://teste.local/")
+    assert L.pagina_da_conta() == "https://teste.local/pt/dashboard"
