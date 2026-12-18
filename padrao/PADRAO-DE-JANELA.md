@@ -109,6 +109,9 @@ produto; a versão **Datarestore** abre livre (uso interno).
   o rodapé mostra a situação da conta à direita.
 - A licença é obtida no site com cupom (ADM → Cupons). O id do produto é o mesmo em `lib/products.js` e no banco do site.
 - C# (WinForms e WPF): `janela.ExigirLicenca("<produto>")`; antes de uma operação protegida, conferir `janela.LicencaLiberada`.
+- Janela própria em WinForms (FbRecovery, SQL Recovery): `new PainelLicenca(janela, licenca, programa, paginaDoProduto)`
+  no lugar do menu e das páginas, escondendo os dois enquanto o painel estiver visível. Nunca uma janela de ativação
+  separada: a ativação é igual em todos os programas (cartão no meio da janela, cabeçalho e rodapé visíveis).
 - Python (PyQt5 ou PySide6): `janela.exigir_licenca("<produto>")`; conferir `janela.licenca_liberada`.
 - Site: `NEXOTOOL_SITE` troca o endereço (só para testes).
 
