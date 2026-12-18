@@ -51,10 +51,10 @@ public sealed class PainelLicenca : Panel, IControlePadrao
         _form.Linha("Chave", _chave);
 
         var link = new Button { Text = "Obter licença no site", Tag = "link", AutoSize = true, Margin = Padding.Empty };
-        var conta = new Button { Text = "Ver minha chave", Tag = "link", AutoSize = true, Margin = new Padding(Padrao.Int("controles", "entre-botoes"), 0, 0, 0) };
+        var minhaChave = new Button { Text = "Ver minha chave", Tag = "link", AutoSize = true, Margin = new Padding(Padrao.Int("controles", "entre-botoes"), 0, 0, 0) };
         var esquerda = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty };
         esquerda.Controls.Add(link);
-        esquerda.Controls.Add(conta);
+        esquerda.Controls.Add(minhaChave);
         var botoes = new Panel { Height = Padrao.Int("controles", "altura"), Margin = Padding.Empty };
         botoes.Controls.Add(esquerda);
         botoes.Controls.Add(_principal);
@@ -75,7 +75,7 @@ public sealed class PainelLicenca : Panel, IControlePadrao
         _email.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _chave.Focus(); } };
         _chave.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _acao?.Invoke(); } };
         link.Click += (_, _) => Licenciamento.AbrirNoNavegador(paginaDoProduto);
-        conta.Click += (_, _) => Licenciamento.AbrirNoNavegador(Licenciamento.PaginaDaConta);
+        minhaChave.Click += (_, _) => Licenciamento.AbrirNoNavegador(Licenciamento.PaginaDaConta);
 
         Guarda.Mudou += st => { if (IsHandleCreated) BeginInvoke(() => Mostrar(st)); };
         Ocupado("Conferindo a licença…");
