@@ -211,15 +211,125 @@ public class LicencaTestes
     {
         var a = new Ambiente();
         await a.Nova().AtivarAsync(Email, "WIN-1");
+        // outro computador: sem internet não libera nem apaga; o site recusa: apaga e pede a chave
+        a.Site.Erro = new SemComunicacao("x");
+        Assert.Equal(EstadoLicenca.SemComunicacao, (await a.Nova("maquina-2").RetomarAsync(revalidarEmFundo: false)).Estado);
+        Assert.NotNull(a.Arquivo.Carregar());
+        a.Site.Erro = new Recusa("MACHINE_MISMATCH", "outro");
         var st = await a.Nova("maquina-2").RetomarAsync(revalidarEmFundo: false);
         Assert.Equal(EstadoLicenca.Ativar, st.Estado);
         Assert.Null(a.Arquivo.Carregar());
+        a.Site.Erro = null;
 
         a.Site.Mexer = lic => lic["expires_at_utc"] = Inicio.AddDays(1).UtcDateTime.ToString("o");
         Assert.Equal(EstadoLicenca.Autorizado, (await a.Nova().AtivarAsync(Email, "WIN-1")).Estado);
         a.Site.Erro = new SemComunicacao("x");
         a.Agora = Inicio.AddDays(2);
         Assert.Contains("venceu", (await a.Nova().RetomarAsync(revalidarEmFundo: false)).Mensagem);
+    }
+
+    private static readonly Identidade Ident = new(Maquina, "legado-1",
+        new Dictionary<string, string> { ["guid"] = new string('g', 64), ["board"] = new string('b', 64) });
+
+    private static LicencaSite ComIdentidade(Ambiente a) =>
+        new(Produto, "Super Cópia", "1.0.1", a.Site, a.Arquivo, null, () => a.Agora, a.ChavePublica, Ident);
+
+    [Fact]
+    public async Task Licenca_antiga_migra_para_o_id_novo()
+    {
+        var a = new Ambiente();
+        a.Site.MaquinaResposta = "legado-1";
+        await a.Nova("legado-1").AtivarAsync(Email, "WIN-1");   // licença salva por uma versão antiga
+        a.Site.MaquinaResposta = Maquina;
+        Assert.Equal(EstadoLicenca.Autorizado, (await ComIdentidade(a).RetomarAsync(revalidarEmFundo: false)).Estado);
+        var c = a.Site.CorpoRevalidar!;
+        Assert.Equal(Maquina, c["machine_id"]!.GetValue<string>());
+        Assert.Equal("legado-1", c["legacy_machine_id"]!.GetValue<string>());
+        Assert.Equal(new string('b', 64), c["machine_components"]!["board"]!.GetValue<string>());
+        Assert.Contains(Maquina, a.Arquivo.Carregar());
+    }
+
+    [Fact]
+    public async Task Licenca_antiga_vale_sem_internet_dentro_do_prazo()
+    {
+        var a = new Ambiente();
+        a.Site.MaquinaResposta = "legado-1";
+        await a.Nova("legado-1").AtivarAsync(Email, "WIN-1");
+        a.Site.Erro = new SemComunicacao("x");
+        var l = ComIdentidade(a);
+        Assert.Equal(EstadoLicenca.Autorizado, (await l.RetomarAsync()).Estado);
+        Assert.True(l.Confirmar());
+    }
+
+    [Fact]
+    public async Task Validade_do_site_vale_mais_que_a_conta_local()
+    {
+        var a = new Ambiente();
+        a.Site.Mexer = lic =>
+        {
+            lic["server_time_utc"] = a.Agora.UtcDateTime.ToString("o");
+            lic["valid_until_utc"] = a.Agora.AddDays(3).UtcDateTime.ToString("o");
+        };
+        await a.Nova().AtivarAsync(Email, "WIN-1");
+        a.Site.Erro = new SemComunicacao("x");
+        a.Agora = Inicio.AddDays(2);
+        Assert.Equal(EstadoLicenca.Autorizado, (await a.Nova().RetomarAsync(revalidarEmFundo: false)).Estado);
+        a.Agora = Inicio.AddDays(4);
+        Assert.Equal(EstadoLicenca.SemComunicacao, (await a.Nova().RetomarAsync(revalidarEmFundo: false)).Estado);
+    }
+
+    [Fact]
+    public async Task Relogio_voltado_pede_internet()
+    {
+        var a = new Ambiente();
+        await a.Nova().AtivarAsync(Email, "WIN-1");
+        a.Site.Erro = new SemComunicacao("x");
+        a.Agora = Inicio.AddDays(10);
+        Assert.Equal(EstadoLicenca.Autorizado, (await a.Nova().RetomarAsync(revalidarEmFundo: false)).Estado);
+        a.Agora = Inicio.AddDays(9);   // ainda depois da última conferência, mas antes do maior horário visto
+        Assert.Equal(EstadoLicenca.SemComunicacao, (await a.Nova().RetomarAsync(revalidarEmFundo: false)).Estado);
+        a.Agora = Inicio.AddDays(-3);  // antes da hora do site
+        Assert.Equal(EstadoLicenca.SemComunicacao, (await a.Nova().RetomarAsync(revalidarEmFundo: false)).Estado);
+    }
+
+    [Fact]
+    public async Task Confirmar_sem_rede()
+    {
+        var a = new Ambiente();
+        var l = a.Nova();
+        Assert.False(l.Confirmar());
+        await l.AtivarAsync(Email, "WIN-1");
+        var n = a.Site.Revalidacoes;
+        Assert.True(l.Confirmar());
+        Assert.Equal(n, a.Site.Revalidacoes);
+        a.Agora = Inicio.AddDays(40);
+        Assert.False(l.Confirmar());
+        Assert.False(l.Autorizada);
+    }
+
+    [Fact]
+    public void Uuid_da_tabela_smbios()
+    {
+        var u = Enumerable.Range(0, 16).Select(i => (byte)i).ToArray();
+        var tipo0 = new byte[] { 0, 0x18, 0, 0 }.Concat(new byte[0x14]).Concat("BIOS\0\0"u8.ToArray()).ToArray();
+        var tipo1 = new byte[] { 1, 0x1B, 1, 0 }.Concat(new byte[4]).Concat(u).Concat(new byte[3]).Concat(new byte[] { 0, 0 }).ToArray();
+        Assert.Equal(Convert.ToHexString(u), Computador.UuidSmbios(tipo0.Concat(tipo1).ToArray()));
+        var vazio = new byte[] { 1, 0x1B, 1, 0 }.Concat(new byte[4]).Concat(Enumerable.Repeat((byte)0xFF, 16)).Concat(new byte[5]).ToArray();
+        Assert.Null(Computador.UuidSmbios(tipo0.Concat(vazio).ToArray()));
+        Assert.Null(Computador.UuidSmbios(ReadOnlySpan<byte>.Empty));
+        var ident = Computador.Identidade();
+        Assert.Equal(64, ident.Id.Length);
+        Assert.NotEqual(ident.Id, ident.Legado);
+        Assert.Contains("guid", ident.Pecas!.Keys);
+        if (OperatingSystem.IsWindows())
+        {
+            // no Windows as três peças precisam ser lidas (placa-mãe pela tabela SMBIOS, série do volume)
+            Assert.Contains("board", ident.Pecas.Keys);
+            Assert.Contains("disk", ident.Pecas.Keys);
+        }
+        // o CI compara com o Python (marca_ui/licenca.py precisa chegar ao mesmo id)
+        if (Environment.GetEnvironmentVariable("IDENTIDADE_SAIDA") is { Length: > 0 } saida)
+            File.WriteAllText(saida, JsonSerializer.Serialize(new { id = ident.Id, legado = ident.Legado, pecas = ident.Pecas }));
     }
 
     [Fact]

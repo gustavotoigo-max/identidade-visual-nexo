@@ -161,10 +161,108 @@ def test_recusa_definitiva_apaga_e_pede_a_chave(codigo):
     assert st.estado == L.ATIVAR and arq.valor is None
 
 
-def test_licenca_salva_de_outro_computador_e_apagada():
+def test_licenca_salva_de_outro_computador_so_vale_se_o_site_confirmar():
+    # sem internet: não libera e não apaga
     site, arq = Site(), Arquivo(resposta(maquina="outro"))
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
     st = nova(site, arq).retomar()
-    assert st.estado == L.ATIVAR and arq.valor is None and not site.chamadas
+    assert st.estado == L.SEM_COMUNICACAO and arq.valor is not None
+    # o site não reconhece o computador: apaga e pede a chave
+    site.respostas["revalidar"] = L.Recusa("MACHINE_MISMATCH", "x")
+    st = nova(site, arq).retomar()
+    assert st.estado == L.ATIVAR and arq.valor is None
+    # uma peça trocada: o site reconhece e devolve o id novo
+    site, arq = Site(), Arquivo(resposta(maquina="outro"))
+    assert nova(site, arq).retomar().estado == L.AUTORIZADO
+    assert arq.valor["license"]["machine_id"] == COMPUTADOR
+
+
+IDENT = L.Identidade(COMPUTADOR, legado="l" * 64, pecas={"guid": "g" * 64, "board": "b" * 64})
+
+
+def test_licenca_antiga_migra_para_o_id_novo():
+    site, arq = Site(), Arquivo(resposta(maquina="l" * 64))
+    lic = L.Licenca("supercopy", "SuperCopy", "1.0.0", cliente=site, arquivo=arq, computador=IDENT,
+                    agora=lambda: AGORA, chave_publica=CHAVE_PUBLICA)
+    assert lic.retomar(revalidar_em_fundo=False).estado == L.AUTORIZADO
+    nome, corpo = site.chamadas[0]
+    assert nome == "revalidar" and corpo["machine_id"] == COMPUTADOR
+    assert corpo["legacy_machine_id"] == "l" * 64 and corpo["machine_components"]["board"] == "b" * 64
+    assert arq.valor["license"]["machine_id"] == COMPUTADOR
+    # sem internet a licença antiga continua valendo dentro do prazo
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
+    arq = Arquivo(resposta(maquina="l" * 64))
+    lic = L.Licenca("supercopy", "SuperCopy", "1.0.0", cliente=site, arquivo=arq, computador=IDENT,
+                    agora=lambda: AGORA, chave_publica=CHAVE_PUBLICA)
+    assert lic.retomar().estado == L.AUTORIZADO and lic.confirmar()
+
+
+def test_ativar_envia_as_pecas_do_computador():
+    site = Site()
+    lic = L.Licenca("supercopy", "SuperCopy", "1.0.0", cliente=site, arquivo=Arquivo(), computador=IDENT,
+                    agora=lambda: AGORA, chave_publica=CHAVE_PUBLICA)
+    assert lic.ativar("cliente@exemplo.com", "WIN-1").estado == L.AUTORIZADO
+    corpo = site.chamadas[0][1]
+    assert corpo["machine_components"] == IDENT.pecas and corpo["legacy_machine_id"] == "l" * 64
+
+
+def test_validade_do_site_vale_mais_que_a_conta_local():
+    site = Site()
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
+    curta = resposta(quando=AGORA - timedelta(days=5), server_time_utc=utc(AGORA - timedelta(days=5)),
+                     valid_until_utc=utc(AGORA - timedelta(days=1)))
+    assert nova(site, Arquivo(curta)).retomar().estado == L.SEM_COMUNICACAO
+    longa = resposta(quando=AGORA - timedelta(days=5), server_time_utc=utc(AGORA - timedelta(days=5)),
+                     valid_until_utc=utc(AGORA + timedelta(days=1)))
+    assert nova(site, Arquivo(longa)).retomar().estado == L.AUTORIZADO
+
+
+def test_relogio_voltado_pede_internet():
+    site = Site()
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
+    r = resposta(quando=AGORA - timedelta(days=2))
+    arq = Arquivo(r)
+    assert nova(site, arq).retomar().estado == L.AUTORIZADO
+    assert L._datas(arq.valor["_maior_hora_vista"]) == AGORA
+    # alguém volta o relógio 1 dia (ainda depois da última conferência no site)
+    assert nova(site, arq, agora=AGORA - timedelta(days=1)).retomar().estado == L.SEM_COMUNICACAO
+    # antes da hora do site
+    arq2 = Arquivo(resposta(quando=AGORA))
+    assert nova(site, arq2, agora=AGORA - timedelta(days=3)).retomar().estado == L.SEM_COMUNICACAO
+
+
+def test_vencimento_da_compra_vale_sem_internet_mesmo_sem_validade_do_site():
+    site = Site()
+    site.respostas["revalidar"] = L.SemComunicacao("offline")
+    r = resposta(quando=AGORA - timedelta(days=5), expires_at_utc=utc(AGORA + timedelta(hours=1)))
+    assert nova(site, Arquivo(r), agora=AGORA + timedelta(hours=2)).retomar().estado != L.AUTORIZADO
+
+
+def test_confirmar_sem_rede():
+    site = Site()
+    lic = nova(site, Arquivo(resposta()))
+    assert not lic.confirmar()
+    assert lic.retomar(revalidar_em_fundo=False).estado == L.AUTORIZADO
+    n = len(site.chamadas)
+    assert lic.confirmar() and len(site.chamadas) == n
+    lic._agora = lambda: AGORA + timedelta(days=40)
+    assert not lic.confirmar() and not lic.autorizada
+
+
+def test_uuid_smbios():
+    u = bytes(range(16))
+    tipo0 = bytes([0, 0x18, 0, 0]) + bytes(0x14) + b"BIOS\0\0"
+    tipo1 = bytes([1, 0x1B, 1, 0]) + bytes(4) + u + bytes(3) + b"\0\0"
+    assert L.uuid_smbios(tipo0 + tipo1) == u.hex().upper()
+    vazio = bytes([1, 0x1B, 1, 0]) + bytes(4) + b"\xff" * 16 + bytes(3) + b"\0\0"
+    assert L.uuid_smbios(tipo0 + vazio) is None
+    assert L.uuid_smbios(b"") is None
+
+
+def test_identidade_tem_id_novo_e_legado():
+    ident = L.identidade_do_computador()
+    assert len(ident.id) == 64 and len(ident.legado) == 64 and ident.id != ident.legado
+    assert set(ident.pecas) <= {"guid", "board", "disk"} and "guid" in ident.pecas
 
 
 def test_licenca_vencida_e_apagada():
