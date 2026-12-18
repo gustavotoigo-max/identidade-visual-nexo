@@ -104,15 +104,21 @@ produto; a versão **Datarestore** abre livre (uso interno).
   pelo contrato `/api/ativar` e `/api/revalidar` do site (`docs/CONTRATO-ATIVACAO.md` no `win-portal`).
 - A licença volta assinada (Ed25519, chave pública do site) e fica no computador, cifrada, em
   `%LOCALAPPDATA%\Nexotool\Licencas\<produto>.dat`; revalida em segundo plano ao abrir e funciona sem internet
-  por até 30 dias desde a última validação.
+  até `valid_until_utc` (assinado pelo site: 30 dias desde a última conferência, nunca depois do fim da compra).
+- Proteções (18/12/2026): o computador é identificado por três peças (MachineGuid, UUID da placa-mãe, série do
+  disco do sistema; o site aceita trocar uma peça sem mudar a placa-mãe e migra as licenças do id antigo); o
+  programa guarda o maior horário já visto e pede internet se o relógio voltar.
 - Enquanto não está liberado, um painel cobre o menu e as páginas (cabeçalho e rodapé continuam visíveis);
   o rodapé mostra a situação da conta à direita.
 - A licença é obtida no site com cupom (ADM → Cupons). O id do produto é o mesmo em `lib/products.js` e no banco do site.
-- C# (WinForms e WPF): `janela.ExigirLicenca("<produto>")`; antes de uma operação protegida, conferir `janela.LicencaLiberada`.
+- C# (WinForms e WPF): `janela.ExigirLicenca("<produto>")`; antes de cada ação importante (salvar, exportar,
+  recuperar, copiar), `if (!janela.ConfirmarLicenca()) return;` (confere de novo sem rede e, se não vale, volta o painel).
 - Janela própria em WinForms (FbRecovery, SQL Recovery): `new PainelLicenca(janela, licenca, programa, paginaDoProduto)`
   no lugar do menu e das páginas, escondendo os dois enquanto o painel estiver visível. Nunca uma janela de ativação
-  separada: a ativação é igual em todos os programas (cartão no meio da janela, cabeçalho e rodapé visíveis).
-- Python (PyQt5 ou PySide6): `janela.exigir_licenca("<produto>")`; conferir `janela.licenca_liberada`.
+  separada: a ativação é igual em todos os programas (cartão no meio da janela, cabeçalho e rodapé visíveis). Antes de
+  cada ação importante, `licenca.Confirmar()`.
+- Python (PyQt5 ou PySide6): `janela.exigir_licenca("<produto>")`; antes de cada ação importante,
+  `if not janela.confirmar_licenca(): return`.
 - Site: `NEXOTOOL_SITE` troca o endereço (só para testes).
 
 ## Uma versão, duas marcas
