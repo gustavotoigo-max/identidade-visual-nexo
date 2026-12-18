@@ -92,3 +92,11 @@ importante (salvar, exportar, recuperar), `if (!janela.ConfirmarLicenca()) retur
 O workflow `.github/workflows/padrao.yml` roda os testes, compila as duas marcas com avisos como erro e publica as
 capturas das janelas de exemplo WinForms e WPF (claro, escuro e o painel de licença) como artefato.
 Cada marca compila em pastas próprias (`bin\<marca>`, `obj\<marca>`), então dá para compilar uma depois da outra sem limpar.
+
+## Ofuscação (só na versão Nexotool)
+
+`ofuscar.ps1 -Pasta <pasta publicada> -Arquivos MarcaUi.WinForms.dll[, Programa.dll]` roda o Obfuscar (código aberto)
+antes de gerar o instalador: renomeia tipos e membros privados/internos e esconde os textos fixos do código. A API pública
+mantém os nomes. Não ofusque assemblies com classes privadas lidas por JSON ou métodos ligados pelo XAML (WPF): a
+ofuscação quebra esses casos sem aviso. Os workflows de cada programa ofuscam a build Nexotool também no CI das telas,
+para conferir que ela abre.
