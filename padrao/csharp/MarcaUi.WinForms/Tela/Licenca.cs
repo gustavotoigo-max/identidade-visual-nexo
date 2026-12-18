@@ -7,11 +7,14 @@ namespace MarcaUi;
 /// Fluxo: licença salva (confere e revalida no site) → senão e-mail e chave do site → ativada.
 /// Some sozinho quando a licença fica ativa; volta se o site a cancelar.
 /// Mesmo fluxo e textos do painel WPF (MarcaUi.Wpf/Tela/Licenca.cs) e do Python (marca_ui/janela.py).
+/// A <see cref="JanelaPadrao"/> o cria em <see cref="JanelaPadrao.ExigirLicenca"/>; janelas próprias (FbRecovery,
+/// SQL Recovery) usam o construtor público, põem o painel no lugar do menu e das páginas e escondem os dois
+/// enquanto ele estiver visível (<see cref="Control.VisibleChanged"/>), para a ativação ficar igual em todos.
 /// </summary>
-internal sealed class PainelLicenca : Panel, IControlePadrao
+public sealed class PainelLicenca : Panel, IControlePadrao
 {
     public LicencaSite Guarda { get; }
-    private readonly JanelaPadrao _janela;
+    private readonly Action<string>? _conta;
     private readonly string _programa;
     private readonly CartaoLicenca _cartao = new();
     private readonly Label _titulo = new() { Tag = "tituloDialogo", AutoSize = true };
@@ -24,10 +27,19 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
     private Action? _acao;
     private bool _mostraForm, _mostraSituacao;
 
-    public PainelLicenca(JanelaPadrao janela, string produtoId, string programa)
+    internal PainelLicenca(JanelaPadrao janela, string produtoId, string programa)
+        : this(janela, Licenciamento.Criar(produtoId, programa), programa, Licenciamento.PaginaDoProduto(produtoId), t => janela.Rodape.Conta.Text = t)
     {
-        _janela = janela; _programa = programa;
-        Guarda = Licenciamento.Criar(produtoId, programa);
+    }
+
+    /// <summary>
+    /// Painel para uma janela própria. <paramref name="paginaDoProduto"/>: link "Obter licença no site";
+    /// <paramref name="conta"/>: recebe o texto da situação para o rodapé (null quando a janela já mostra a licença).
+    /// </summary>
+    public PainelLicenca(Form janela, LicencaSite guarda, string programa, string paginaDoProduto, Action<string>? conta = null)
+    {
+        _programa = programa; _conta = conta;
+        Guarda = guarda;
         Dock = DockStyle.Fill;
         DoubleBuffered = true;
 
@@ -39,10 +51,10 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
         _form.Linha("Chave", _chave);
 
         var link = new Button { Text = "Obter licença no site", Tag = "link", AutoSize = true, Margin = Padding.Empty };
-        var conta = new Button { Text = "Ver minha chave", Tag = "link", AutoSize = true, Margin = new Padding(Padrao.Int("controles", "entre-botoes"), 0, 0, 0) };
+        var minhaChave = new Button { Text = "Ver minha chave", Tag = "link", AutoSize = true, Margin = new Padding(Padrao.Int("controles", "entre-botoes"), 0, 0, 0) };
         var esquerda = new FlowLayoutPanel { Dock = DockStyle.Left, AutoSize = true, WrapContents = false, Margin = Padding.Empty, Padding = Padding.Empty };
         esquerda.Controls.Add(link);
-        esquerda.Controls.Add(conta);
+        esquerda.Controls.Add(minhaChave);
         var botoes = new Panel { Height = Padrao.Int("controles", "altura"), Margin = Padding.Empty };
         botoes.Controls.Add(esquerda);
         botoes.Controls.Add(_principal);
@@ -62,8 +74,8 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
         _principal.Click += (_, _) => _acao?.Invoke();
         _email.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _chave.Focus(); } };
         _chave.KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; _acao?.Invoke(); } };
-        link.Click += (_, _) => Licenciamento.AbrirNoNavegador(Licenciamento.PaginaDoProduto(produtoId));
-        conta.Click += (_, _) => Licenciamento.AbrirNoNavegador(Licenciamento.PaginaDaConta);
+        link.Click += (_, _) => Licenciamento.AbrirNoNavegador(paginaDoProduto);
+        minhaChave.Click += (_, _) => Licenciamento.AbrirNoNavegador(Licenciamento.PaginaDaConta);
 
         Guarda.Mudou += st => { if (IsHandleCreated) BeginInvoke(() => Mostrar(st)); };
         Ocupado("Conferindo a licença…");
@@ -106,24 +118,24 @@ internal sealed class PainelLicenca : Panel, IControlePadrao
 
     private void Mostrar(SituacaoLicenca st)
     {
-        var conta = _janela.Rodape.Conta;
         switch (st.Estado)
         {
             case EstadoLicenca.Autorizado:
-                conta.Text = Guarda.Email is { } email ? $"Licença ativa · {email}" : "Licença ativa";
+                _conta?.Invoke(Guarda.Email is { } email ? $"Licença ativa · {email}" : "Licença ativa");
                 Visible = false;
                 return;
             case EstadoLicenca.SemComunicacao:
-                conta.Text = "Sem comunicação";
+                _conta?.Invoke("Sem comunicação");
                 Estado("Sem comunicação com o site", st.Mensagem, "Tentar de novo", () => _ = Retomar());
                 break;
             default:
-                conta.Text = "Sem licença";
+                _conta?.Invoke("Sem licença");
                 Estado("Ative a sua licença",
                     $"Informe o e-mail da sua conta no site Nexotool e a chave do {_programa}. " +
                     "A chave aparece em Minha conta, no site, depois que a licença é liberada com o cupom.",
                     "Ativar", () => _ = Ativar(), formulario: true);
                 if (st.Codigo is not null) Aviso(st.Mensagem);
+                if (Guarda.Email is { } salvo && _email.Text.Length == 0) _email.Text = salvo;
                 break;
         }
         Visible = true;
