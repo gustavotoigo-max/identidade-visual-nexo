@@ -50,6 +50,13 @@ pyinstaller ...
 
 No desenvolvimento, sem `_marca_build.py`, vale a variável `MARCA` (`set MARCA=datarestore`).
 
+A versão Nexotool (vai para o site, com licença) é compilada com o **Nuitka** em vez do PyInstaller: o código vira C
+compilado, bem mais difícil de ler e alterar. Use `--standalone` (ou `--onefile`), `--enable-plugin=pyqt5` (ou `pyside6`),
+`--include-module=marca_ui._marca_build` e `--include-data-dir=marca_ui/recursos=marca_ui/recursos`. O `marca_ui` reconhece
+o executável do Nuitka (marca `sys.frozen` e, no onefile, aponta `sys.executable` para o `.exe` original), então a
+atualização automática funciona igual. Importe `marca_ui` antes dos módulos que leem `sys.frozen` ao carregar.
+A Datarestore continua no PyInstaller.
+
 ## Atualização automática
 
 A `FaixaAtualizacao` já vem na janela e só age no executável compilado: 3 s depois de abrir
