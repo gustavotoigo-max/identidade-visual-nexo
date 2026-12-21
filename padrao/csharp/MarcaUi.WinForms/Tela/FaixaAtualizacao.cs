@@ -20,6 +20,7 @@ public sealed class FaixaAtualizacao : Panel, IControlePadrao
     private VersaoNova? _nova;
     private Version? _dispensada;
     private CancellationTokenSource? _baixando;
+    private bool _iniciada;
 
     public FaixaAtualizacao(string programa, CanalAtualizacao? canal)
     {
@@ -38,14 +39,37 @@ public sealed class FaixaAtualizacao : Panel, IControlePadrao
         AplicarTema();
     }
 
+    // A faixa nasce escondida, e o WinForms só cria a janela (handle) de um controle escondido quando ele aparece.
+    // Por isso a verificação começa quando a janela que contém a faixa é criada, e não a própria faixa.
+    protected override void OnParentChanged(EventArgs e)
+    {
+        base.OnParentChanged(e);
+        if (Parent is not { } pai) return;
+        if (pai.IsHandleCreated) Iniciar();
+        else pai.HandleCreated += AoCriarJanelaDoPai;
+    }
+
+    private void AoCriarJanelaDoPai(object? origem, EventArgs e)
+    {
+        if (origem is Control pai) pai.HandleCreated -= AoCriarJanelaDoPai;
+        Iniciar();
+    }
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        Iniciar();
+    }
+
+    /// <summary>Primeira verificação 3 s depois de a janela abrir; depois a cada 6 h. Roda uma vez só.</summary>
+    private void Iniciar()
+    {
+        if (_iniciada || _canal is null || IsDisposed) return;
+        _iniciada = true;
 #if !DEBUG
-        if (_canal is null) return;
         Atualizacao.LimparVersaoAnterior();
         var primeira = new System.Windows.Forms.Timer { Interval = 3000 };
-        primeira.Tick += async (_, _) => { primeira.Dispose(); await VerificarAsync(); _timer.Start(); };
+        primeira.Tick += async (_, _) => { primeira.Dispose(); await VerificarAsync(); if (!IsDisposed) _timer.Start(); };
         primeira.Start();
 #endif
     }
