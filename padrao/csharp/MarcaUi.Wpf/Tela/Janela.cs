@@ -146,7 +146,7 @@ public class JanelaPadrao : Window
     public CanalAtualizacao? Canal
     {
         get => FaixaAtualizacao.Canal;
-        set => FaixaAtualizacao.Canal = value;
+        set { FaixaAtualizacao.Canal = value; Rodape.LigarVerificacao(FaixaAtualizacao.Ativa ? FaixaAtualizacao : null); }
     }
 
     /// <summary>Página única (ou a primeira seção). Margem 24, cartões empilhados com 16 entre eles.</summary>
@@ -592,12 +592,18 @@ internal static class Icones
     public static readonly Geometry Fechar = Geometry.Parse("M0,0 L10,10 M10,0 L0,10");
 }
 
-/// <summary>Rodapé escuro: status à esquerda, conta/licença e versão à direita.</summary>
+/// <summary>Rodapé escuro: status à esquerda; conta/licença, "Verificar atualizações" e versão à direita.</summary>
 public sealed class Rodape : Border
 {
+    public const string TextoVerificar = "Verificar atualizações";
     public TextBlock Status { get; }
     public TextBlock Conta { get; }
     public TextBlock Versao { get; }
+
+    /// <summary>"Verificar atualizações": escondido até a janela ligar a faixa de atualização (LigarVerificacao).</summary>
+    public TextBlock Verificar { get; }
+    private FaixaAtualizacao? _faixa;
+    private bool _consultando;
 
     public Rodape()
     {
@@ -610,13 +616,50 @@ public sealed class Rodape : Border
         Conta = T("");
         Conta.Margin = new Thickness(0, 0, 16, 0);
         Versao = T("v" + Atualizacao.VersaoAtual.ToString(3));
+        Verificar = T(TextoVerificar);
+        Verificar.Margin = new Thickness(0, 0, 16, 0);
+        Verificar.TextDecorations = TextDecorations.Underline;
+        Verificar.Cursor = System.Windows.Input.Cursors.Hand;
+        Verificar.Visibility = Visibility.Collapsed;
+        Verificar.MouseLeftButtonUp += async (_, _) => await ConsultarAsync();
+        Verificar.MouseEnter += (_, _) => { if (!_consultando) Verificar.SetResourceReference(TextBlock.ForegroundProperty, "Marca.texto-cabecalho"); };
+        Verificar.MouseLeave += (_, _) => Pintar(Verificar);
         var d = new DockPanel();
         DockPanel.SetDock(Versao, Dock.Right);
+        DockPanel.SetDock(Verificar, Dock.Right);
         DockPanel.SetDock(Conta, Dock.Right);
         d.Children.Add(Versao);
+        d.Children.Add(Verificar);
         d.Children.Add(Conta);
         d.Children.Add(Status);
         Child = d;
+    }
+
+    /// <summary>Mostra "Verificar atualizações" (ou esconde, sem faixa): o clique consulta na hora e a resposta aparece no próprio texto.</summary>
+    public void LigarVerificacao(FaixaAtualizacao? faixa)
+    {
+        _faixa = faixa;
+        Verificar.Visibility = faixa is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private async Task ConsultarAsync()
+    {
+        if (_faixa is null || _consultando) return;
+        _consultando = true;
+        Verificar.Text = "Verificando…";
+        Verificar.TextDecorations = null;
+        Verificar.Cursor = null;
+        Pintar(Verificar);
+        var r = await _faixa.VerificarAgoraAsync();
+        if (r != ResultadoConsulta.NovaVersao) // havendo versão nova, a faixa já apareceu
+        {
+            Verificar.Text = r == ResultadoConsulta.Atualizado ? "Você já usa a versão mais recente" : "Sem conexão. Tente de novo mais tarde";
+            await Task.Delay(6000);
+        }
+        Verificar.Text = TextoVerificar;
+        Verificar.TextDecorations = TextDecorations.Underline;
+        Verificar.Cursor = System.Windows.Input.Cursors.Hand;
+        _consultando = false;
     }
 
     private static TextBlock Pintar(TextBlock t)

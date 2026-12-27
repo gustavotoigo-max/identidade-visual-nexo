@@ -74,6 +74,7 @@ internal static class Program
         p.Controls.Add(resultados);
 
         j.FaixaAtualizacao.Mostrar(new VersaoNova(new Version(1, 4, 0), "https://exemplo", new ArquivoAtualizacao("x", "x", 0, ""), null));
+        j.Rodape.Verificar.Visible = true; // no programa publicado aparece sozinho; aqui só para a captura
         j.Rodape.Status.Text = "Verificando arquivos…";
         j.Rodape.Conta.Text = "Licença ativa";
         return j;

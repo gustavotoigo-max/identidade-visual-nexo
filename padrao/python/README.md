@@ -36,7 +36,8 @@ janela.show()
 - `janela.adicionar_secao("Nome")` cria seções; o menu lateral aparece a partir da segunda.
 - Nomes de objeto do padrão: `tituloPagina`, `subtitulo`, `rotuloSecao`, `secundario`, `dica`,
   `mono`, `log`; botões `primario`, `perigo`, `link`.
-- `janela.rodape.status`, `janela.rodape.conta`: textos do rodapé.
+- `janela.rodape.status`, `janela.rodape.conta`: textos do rodapé. O "Verificar atualizações" do rodapé aparece sozinho
+  no executável compilado com canal de atualização.
 - Nunca escreva cor, fonte ou raio direto no código do programa: use `marca.cores[...]` e `marca.comum[...]`.
 
 ## Compilar as duas versões
@@ -60,7 +61,7 @@ A Datarestore continua no PyInstaller.
 ## Atualização automática
 
 A `FaixaAtualizacao` já vem na janela e só age no executável compilado: 3 s depois de abrir
-e a cada 6 h consulta o canal da marca. Nexotool: manifesto assinado (Ed25519) do site.
+e a cada 1 h consulta o canal da marca, e na hora quando o usuário clica em "Verificar atualizações" no rodapé. Nexotool: manifesto assinado (Ed25519) do site.
 Datarestore: releases públicos `vX.Y.Z` do repositório de downloads, com
 `<Executavel>-Setup.exe` (e opcionalmente `<Executavel>.exe`). O SHA-256 é sempre conferido
 antes de executar.

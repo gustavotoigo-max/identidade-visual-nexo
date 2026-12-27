@@ -75,7 +75,8 @@ dotnet publish -c Release -p:Marca=datarestore -o publicar\datarestore
 
 ## Atualização automática
 
-A `FaixaAtualizacao` já vem na janela e só consulta no Release: 3 s depois de abrir e a cada 6 h.
+A `FaixaAtualizacao` já vem na janela e só consulta no Release: 3 s depois de abrir, a cada 1 h e quando o usuário
+clica em "Verificar atualizações" no rodapé (o link aparece sozinho no Release com canal de atualização).
 Nexotool: manifesto assinado (Ed25519) do site. Datarestore: releases públicos `vX.Y.Z` do repositório de
 downloads, com `<Executavel>-Setup.exe`. O SHA-256 é sempre conferido antes de executar.
 

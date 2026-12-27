@@ -222,10 +222,15 @@ class _Verificacao(QtCore.QObject):
     progresso = Signal(float)
     baixado = Signal(object)
     falhou = Signal(str)
+    consulta = Signal(str)  # resposta à consulta pedida pelo usuário: "nova", "atual" ou "falhou"
+
+
+INTERVALO_VERIFICACAO_MS = 60 * 60 * 1000  # 1 h; a Datarestore usa a API pública do GitHub (60 consultas por hora por rede)
 
 
 class FaixaAtualizacao(QtWidgets.QFrame):
-    """Faixa de 40 px que aparece só quando há versão nova. Verifica 3 s depois de abrir e a cada 6 h."""
+    """Faixa de 40 px que aparece só quando há versão nova. Verifica 3 s depois de abrir, a cada 1 h e quando
+    o usuário clica em "Verificar atualizações" no rodapé."""
 
     def __init__(self, marca: Marca, programa: str, versao: str, canal: atualizacao.Canal | None, parent=None):
         super().__init__(parent)
@@ -235,6 +240,8 @@ class FaixaAtualizacao(QtWidgets.QFrame):
         self._dispensada: str | None = None
         self._ocupada = False
         self._cancelar = False
+        self._consultando = False
+        self.ativa = canal is not None and bool(getattr(sys, "frozen", False))  # só o executável publicado se atualiza
         self.sinais = _Verificacao()
         self.setObjectName("faixaAtualizacao")
         self.setFixedHeight(k["altura"])
@@ -267,24 +274,38 @@ class FaixaAtualizacao(QtWidgets.QFrame):
         self.sinais.progresso.connect(lambda f: self.barra.setValue(int(f * 1000)))
         self.sinais.baixado.connect(self._aplicar)
         self.sinais.falhou.connect(self._erro)
-        if canal is not None and getattr(sys, "frozen", False):  # só o executável publicado se atualiza
+        if self.ativa:
             atualizacao.limpar_versao_anterior()
             QtCore.QTimer.singleShot(3000, self.verificar)
-            self._timer = QtCore.QTimer(self, interval=6 * 60 * 60 * 1000, timeout=self.verificar)
+            self._timer = QtCore.QTimer(self, interval=INTERVALO_VERIFICACAO_MS, timeout=self.verificar)
             self._timer.start()
 
-    def verificar(self):
-        if self._ocupada or self._canal is None:
-            return
+    def verificar(self, manual: bool = False) -> bool:
+        """Consulta o canal em segundo plano. `manual`: pedido do usuário; volta a mostrar uma versão dispensada
+        com "Depois" e responde pelo sinal `consulta`. Devolve False se não havia o que consultar."""
+        if self._ocupada or self._consultando or self._canal is None:
+            return False
         import threading
+
+        self._consultando = True
+        if manual:
+            self._dispensada = None
 
         def trabalho():
             try:
-                self.sinais.pronta.emit(atualizacao.verificar(self._canal, self._versao))
-            except Exception:
-                pass  # sem internet, GitHub fora etc.: tenta de novo na próxima vez
+                nova = atualizacao.verificar(self._canal, self._versao)
+            except Exception:  # sem internet, GitHub fora etc.: tenta de novo na próxima vez
+                self._consultando = False
+                if manual:
+                    self.sinais.consulta.emit("falhou")
+                return
+            self._consultando = False
+            self.sinais.pronta.emit(nova)
+            if manual:
+                self.sinais.consulta.emit("nova" if nova else "atual")
 
         threading.Thread(target=trabalho, daemon=True).start()
+        return True
 
     def _mostrar(self, nova):
         if not nova or nova.numero == self._dispensada:
@@ -354,17 +375,56 @@ class Rodape(QtWidgets.QFrame):
         self.setFixedHeight(marca.comum["rodape"]["altura"])
         tam = marca.comum["texto"]["secundario"][0]
         self.setStyleSheet(f"#rodape {{ background: {marca.cores['cabecalho']}; }}"
-                           f"#rodape QLabel {{ color: #CBD5E1; background: transparent; font-size: {tam}px; }}")
+                           f"#rodape QLabel {{ color: #CBD5E1; background: transparent; font-size: {tam}px; }}"
+                           f"#rodape QPushButton {{ color: #CBD5E1; background: transparent; border: 0; padding: 0;"
+                           f" min-width: 0; min-height: 0; font-size: {tam}px; font-weight: 400;"
+                           " text-decoration: underline; }"
+                           "#rodape QPushButton:hover { color: #F8FAFC; }"
+                           "#rodape QPushButton:disabled { color: #CBD5E1; text-decoration: none; }")
         lay = QtWidgets.QHBoxLayout(self)
         m = marca.comum["conteudo"]["margem"]
         lay.setContentsMargins(m[3], 0, m[1], 0)
         self.status = QtWidgets.QLabel("Pronto")
         self.conta = QtWidgets.QLabel("")
         self.versao = QtWidgets.QLabel(f"v{versao}")
+        self.bt_verificar = QtWidgets.QPushButton(self.TEXTO_VERIFICAR)
+        self.bt_verificar.setCursor(QtCore.Qt.PointingHandCursor)
+        self.bt_verificar.setFocusPolicy(QtCore.Qt.NoFocus)
+        self.bt_verificar.hide()  # aparece quando a janela liga a faixa de atualização (ligar_verificacao)
         lay.addWidget(self.status, 1)
         lay.addWidget(self.conta)
         lay.addSpacing(16)
+        lay.addWidget(self.bt_verificar)
+        lay.addSpacing(16)
         lay.addWidget(self.versao)
+
+    TEXTO_VERIFICAR = "Verificar atualizações"
+    RESPOSTAS = {"atual": "Você já usa a versão mais recente", "falhou": "Sem conexão. Tente de novo mais tarde"}
+
+    def ligar_verificacao(self, faixa: "FaixaAtualizacao") -> None:
+        """Mostra "Verificar atualizações": o clique consulta na hora e a resposta aparece no próprio botão."""
+        self._faixa = faixa
+        self.bt_verificar.clicked.connect(self._consultar)
+        faixa.sinais.consulta.connect(self._resposta)
+        self.bt_verificar.show()
+
+    def _consultar(self):
+        if not self._faixa.verificar(manual=True):
+            return  # baixando ou já consultando: a faixa cuida do resto
+        self.bt_verificar.setEnabled(False)
+        self.bt_verificar.setText("Verificando…")
+
+    def _resposta(self, resultado: str):
+        texto = self.RESPOSTAS.get(resultado)
+        if texto is None:  # há versão nova: a faixa já apareceu
+            self._restaurar()
+            return
+        self.bt_verificar.setText(texto)
+        QtCore.QTimer.singleShot(6000, self._restaurar)
+
+    def _restaurar(self):
+        self.bt_verificar.setText(self.TEXTO_VERIFICAR)
+        self.bt_verificar.setEnabled(True)
 
 
 class MenuLateral(QtWidgets.QFrame):
@@ -589,6 +649,8 @@ class JanelaPadrao(QtWidgets.QWidget):
 
         self.conteudo = self._nova_pagina()
         self.rodape = Rodape(marca, versao)
+        if self.faixa_atualizacao.ativa:
+            self.rodape.ligar_verificacao(self.faixa_atualizacao)
         raiz.addWidget(self.rodape)
 
         larg, alt = k["janela"]["inicial"]

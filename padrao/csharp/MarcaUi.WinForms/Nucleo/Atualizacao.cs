@@ -40,8 +40,14 @@ public sealed record CanalAtualizacao(string Marca, string Executavel, string Re
 /// Atualização automática igual em todos os softwares (espelha marca_ui/atualizacao.py e o UpdateService do portal).
 /// O arquivo baixado só é executado se o SHA-256 conferir; o manifesto Nexotool só é aceito com assinatura Ed25519 válida.
 /// </summary>
+/// <summary>Resposta à consulta pedida pelo usuário em "Verificar atualizações" (rodapé).</summary>
+public enum ResultadoConsulta { NovaVersao, Atualizado, Falhou }
+
 public static class Atualizacao
 {
+    /// <summary>Tempo entre as consultas automáticas. 1 h: a Datarestore usa a API pública do GitHub (60 consultas por hora por rede).</summary>
+    public static readonly TimeSpan IntervaloVerificacao = TimeSpan.FromHours(1);
+
     public const string Portal = "https://win-portal.vercel.app";
     public const string ChavePublicaPortal = "MCowBQYDK2VwAyEAC+1kqNJbb/JCHz/x8RP64ch6D+J1jE/lTisaei7rPWs=";
     public const string TipoManifesto = "winportal-update-v1";

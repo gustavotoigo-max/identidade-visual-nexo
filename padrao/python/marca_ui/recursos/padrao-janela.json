@@ -25,7 +25,7 @@
       "posicao": "abaixo da linha de destaque, ocupa a largura toda; escondida quando não há versão nova",
       "texto": "Nova versão {nova} do {programa} disponível (você usa a {atual}).",
       "botoes": ["Atualizar agora", "O que mudou", "Depois"],
-      "verificacao": "3 s depois de abrir e a cada 6 h; sem internet não mostra nada"
+      "verificacao": "3 s depois de abrir e a cada 1 h; sem internet não mostra nada. O usuário também consulta na hora por 'Verificar atualizações', no rodapé"
     },
     "menu-lateral": { "largura": 232, "item-altura": 40, "icone": 20, "uso": "só quando o programa tem duas ou mais seções" },
     "conteudo": { "margem": [24, 24, 24, 24], "titulo-ao-primeiro-cartao": 16, "entre-cartoes": 16 },
@@ -35,7 +35,7 @@
     "barra-de-progresso": { "altura": 8, "raio": 4, "preenchimento": "degradê da marca" },
     "log": { "fonte": "mono", "tamanho": 12, "fundo": "cor escura da marca", "padding": 12 },
     "tabela": { "linha": 34, "cabecalho": 38 },
-    "rodape": { "altura": 32, "esquerda": "status atual", "direita": "versão (vX.Y.Z) e conta/licença quando houver" },
+    "rodape": { "altura": 32, "esquerda": "status atual", "direita": "conta/licença quando houver, 'Verificar atualizações' (sublinhado; só no programa publicado e com canal de atualização) e versão (vX.Y.Z)", "verificar-atualizacoes": { "texto": "Verificar atualizações", "consultando": "Verificando…", "sem-versao-nova": "Você já usa a versão mais recente", "sem-conexao": "Sem conexão. Tente de novo mais tarde", "resposta-fica": "6 s" } },
     "dialogo": { "largura": 480, "linha-topo": 3, "padding": 24, "botoes": "à direita, principal por último" },
     "texto": {
       "titulo-pagina": [22, 600],
