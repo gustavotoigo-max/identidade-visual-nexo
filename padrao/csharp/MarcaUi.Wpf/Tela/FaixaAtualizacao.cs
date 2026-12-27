@@ -5,8 +5,8 @@ using System.Windows.Threading;
 namespace MarcaUi;
 
 /// <summary>
-/// Faixa de 40 px sob a linha degradê, visível só quando há versão nova. Verifica 3 s depois de abrir e a cada 6 h
-/// (só no programa publicado: em Debug não consulta nada). "Atualizar agora" baixa com progresso, confere o SHA-256,
+/// Faixa de 40 px sob a linha degradê, visível só quando há versão nova. Verifica 3 s depois de abrir, a cada 1 h
+/// e quando o usuário clica em "Verificar atualizações" no rodapé (só no programa publicado: em Debug não consulta nada). "Atualizar agora" baixa com progresso, confere o SHA-256,
 /// fecha o programa e roda o instalador, que reabre a versão nova. Sem internet, nada aparece.
 /// </summary>
 public sealed class FaixaAtualizacao : Border
@@ -21,7 +21,7 @@ public sealed class FaixaAtualizacao : Border
     private readonly Button _atualizar = Ext.Botao("Atualizar agora", "primario");
     private readonly Button _novidades = Ext.Botao("O que mudou", "link");
     private readonly Button _depois = Ext.Botao("Depois");
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromHours(6) };
+    private readonly DispatcherTimer _timer = new() { Interval = Atualizacao.IntervaloVerificacao };
     private VersaoNova? _nova;
     private Version? _dispensada;
     private CancellationTokenSource? _baixando;
@@ -83,6 +83,27 @@ public sealed class FaixaAtualizacao : Border
         catch { return; } // sem internet, servidor fora etc.: tenta de novo na próxima vez
         if (v is null || v.Numero == _dispensada) return;
         Mostrar(v);
+    }
+
+    /// <summary>A faixa consulta sozinha (programa publicado e com canal); é quando o rodapé mostra "Verificar atualizações".</summary>
+#if DEBUG
+    public bool Ativa => false;
+#else
+    public bool Ativa => Canal is not null;
+#endif
+
+    /// <summary>Consulta pedida pelo usuário: volta a mostrar a versão dispensada com "Depois" e diz o que encontrou.</summary>
+    public async Task<ResultadoConsulta> VerificarAgoraAsync()
+    {
+        if (Canal is null) return ResultadoConsulta.Falhou;
+        if (_baixando != null) return ResultadoConsulta.NovaVersao; // já está baixando: a faixa está na tela
+        _dispensada = null;
+        VersaoNova? v;
+        try { v = await Atualizacao.VerificarAsync(Canal, Atualizacao.VersaoAtual); }
+        catch { return ResultadoConsulta.Falhou; }
+        if (v is null) return ResultadoConsulta.Atualizado;
+        if (_baixando == null) Mostrar(v);
+        return ResultadoConsulta.NovaVersao;
     }
 
     /// <summary>Mostra a faixa para uma versão (também usado nas capturas de tela do padrão).</summary>

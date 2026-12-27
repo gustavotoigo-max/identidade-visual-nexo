@@ -26,7 +26,7 @@ arquivo e o JSON são idênticos em `identidade-visual-nexo/padrao/` e
 │            │  ┌ cartão Resultados ───────────────────────────────────┐ │
 │            │  └──────────────────────────────────────────────────────┘ │
 ├────────────┴───────────────────────────────────────────────────────────┤
-│ Status atual                                       v1.3.2 · conta      │  rodapé 32 px
+│ Status atual             conta · Verificar atualizações · v1.3.2       │  rodapé 32 px
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -53,7 +53,7 @@ arquivo e o JSON são idênticos em `identidade-visual-nexo/padrao/` e
 | Barra de progresso | 8 px, raio 4, degradê da marca |
 | Log | fonte mono 12, fundo escuro da marca, padding 12 |
 | Tabela | linha 34, cabeçalho 38 |
-| Rodapé | 32 px, fundo escuro; status à esquerda, versão e conta à direita |
+| Rodapé | 32 px, fundo escuro; status à esquerda; conta, **Verificar atualizações** e versão à direita |
 | Diálogo | largura 480, linha de 3 px no topo, padding 24, botões à direita com o principal por último |
 
 ### Tamanhos de texto
@@ -90,7 +90,7 @@ Valores completos (claro e escuro) em `padrao-janela.json`.
 
 ## Atualização automática (igual em todos)
 
-1. 3 s depois de abrir e a cada 6 h o programa pergunta se há versão nova. Sem internet, não mostra nada.
+1. 3 s depois de abrir e a cada 1 h o programa pergunta se há versão nova. Sem internet, não mostra nada. O usuário também pode consultar na hora por **Verificar atualizações**, no rodapé: a resposta aparece ali mesmo ("Você já usa a versão mais recente" ou "Sem conexão. Tente de novo mais tarde") e, havendo versão nova, a faixa aparece, mesmo que ele tenha clicado em **Depois**. É sempre o programa que pergunta; o site não avisa o programa (e o site guarda as respostas em cache: uma versão recém-publicada pode levar de 5 a 25 minutos para ser anunciada).
 2. Havendo, aparece a faixa de atualização. **Atualizar agora** baixa com barra de progresso, confere o SHA-256, fecha o programa, roda o instalador e reabre.
 3. **Versão Nexotool**: consulta o manifesto assinado do site (`/api/atualizacoes/<Executavel>`), com releases `<produto>-vX.Y.Z` no repositório `win-portal`.
 4. **Versão Datarestore**: consulta os releases públicos do repositório de downloads do próprio software (tag `vX.Y.Z`), com o mesmo arquivo de instalação e o SHA-256 do GitHub.

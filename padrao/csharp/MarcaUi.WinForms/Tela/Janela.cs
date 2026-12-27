@@ -52,6 +52,7 @@ public class JanelaPadrao : Form
         FaixaAtualizacao = new FaixaAtualizacao(programa, canal);
         Menu = new MenuLateral { Visible = false };
         Rodape = new Rodape();
+        if (FaixaAtualizacao.Ativa) Rodape.LigarVerificacao(FaixaAtualizacao);
         Menu.Escolhido += MostrarSecao;
 
         // ordem do Dock: o último adicionado encaixa primeiro
@@ -537,13 +538,20 @@ public sealed class Formulario : TableLayoutPanel
     }
 }
 
-/// <summary>Rodapé escuro: status à esquerda, conta/licença e versão à direita.</summary>
+/// <summary>Rodapé escuro: status à esquerda; conta/licença, "Verificar atualizações" e versão à direita.</summary>
 public sealed class Rodape : Panel, IControlePadrao
 {
+    public const string TextoVerificar = "Verificar atualizações";
     bool IControlePadrao.AplicaNosFilhos => false;
     public Label Status { get; } = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Text = "Pronto", Tag = "rodape" };
     public Label Conta { get; } = new() { Dock = DockStyle.Right, AutoSize = true, TextAlign = ContentAlignment.MiddleRight, Tag = "rodape", Padding = new Padding(0, 9, 16, 0) };
     public Label Versao { get; } = new() { Dock = DockStyle.Right, AutoSize = true, TextAlign = ContentAlignment.MiddleRight, Tag = "rodape", Padding = new Padding(0, 9, 0, 0) };
+
+    /// <summary>"Verificar atualizações": escondido até a janela ligar a faixa de atualização (LigarVerificacao).</summary>
+    public Label Verificar { get; } = new() { Dock = DockStyle.Right, AutoSize = true, TextAlign = ContentAlignment.MiddleRight, Tag = "rodape", Padding = new Padding(0, 9, 16, 0), Text = TextoVerificar, Cursor = Cursors.Hand, UseMnemonic = false, Visible = false };
+    private FaixaAtualizacao? _faixa;
+    private Font? _sublinhada;
+    private bool _consultando, _sobre;
 
     public Rodape()
     {
@@ -553,14 +561,60 @@ public sealed class Rodape : Panel, IControlePadrao
         Versao.Text = "v" + Atualizacao.VersaoAtual.ToString(3);
         Controls.Add(Status);
         Controls.Add(Conta);
+        Controls.Add(Verificar);
         Controls.Add(Versao);
+        Verificar.Click += async (_, _) => await ConsultarAsync();
+        Verificar.MouseEnter += (_, _) => { _sobre = true; PintarVerificar(); };
+        Verificar.MouseLeave += (_, _) => { _sobre = false; PintarVerificar(); };
         AplicarTema();
+    }
+
+    /// <summary>Mostra "Verificar atualizações": o clique consulta na hora e a resposta aparece no próprio texto.</summary>
+    public void LigarVerificacao(FaixaAtualizacao faixa)
+    {
+        _faixa = faixa;
+        Verificar.Visible = true;
+    }
+
+    private async Task ConsultarAsync()
+    {
+        if (_faixa is null || _consultando) return;
+        _consultando = true;
+        Verificar.Text = "Verificando…";
+        PintarVerificar();
+        var r = await _faixa.VerificarAgoraAsync();
+        if (IsDisposed) return;
+        if (r != ResultadoConsulta.NovaVersao) // havendo versão nova, a faixa já apareceu
+        {
+            Verificar.Text = r == ResultadoConsulta.Atualizado ? "Você já usa a versão mais recente" : "Sem conexão. Tente de novo mais tarde";
+            await Task.Delay(6000);
+            if (IsDisposed) return;
+        }
+        Verificar.Text = TextoVerificar;
+        _consultando = false;
+        PintarVerificar();
+    }
+
+    private void PintarVerificar()
+    {
+        Verificar.Font = _consultando ? Tema.Secundario : _sublinhada ??= new Font(Tema.Secundario, FontStyle.Underline);
+        Verificar.ForeColor = _sobre && !_consultando ? Tema.TextoSobreCabecalho : Tema.TextoSobreCabecalhoSuave;
+        Verificar.Cursor = _consultando ? Cursors.Default : Cursors.Hand;
     }
 
     public void AplicarTema()
     {
         BackColor = Tema.C("cabecalho");
-        foreach (var l in new[] { Status, Conta, Versao }) { l.ForeColor = Tema.TextoSobreCabecalhoSuave; l.BackColor = BackColor; l.Font = Tema.Secundario; }
+        foreach (var l in new[] { Status, Conta, Verificar, Versao }) { l.ForeColor = Tema.TextoSobreCabecalhoSuave; l.BackColor = BackColor; l.Font = Tema.Secundario; }
+        _sublinhada?.Dispose();
+        _sublinhada = null;
+        PintarVerificar();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) _sublinhada?.Dispose();
+        base.Dispose(disposing);
     }
 
     protected override void WndProc(ref Message m)

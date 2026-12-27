@@ -1,8 +1,8 @@
 namespace MarcaUi;
 
 /// <summary>
-/// Faixa de 40 px sob a linha degradê, visível só quando há versão nova. Verifica 3 s depois de abrir e a cada 6 h
-/// (só no programa publicado: em Debug não consulta nada). "Atualizar agora" baixa com progresso, confere o SHA-256,
+/// Faixa de 40 px sob a linha degradê, visível só quando há versão nova. Verifica 3 s depois de abrir, a cada 1 h
+/// e quando o usuário clica em "Verificar atualizações" no rodapé (só no programa publicado: em Debug não consulta nada). "Atualizar agora" baixa com progresso, confere o SHA-256,
 /// fecha o programa e roda o instalador, que reabre a versão nova. Sem internet, nada aparece.
 /// </summary>
 public sealed class FaixaAtualizacao : Panel, IControlePadrao
@@ -16,7 +16,7 @@ public sealed class FaixaAtualizacao : Panel, IControlePadrao
     private readonly Button _atualizar = new() { Text = "Atualizar agora", Tag = "primario", AutoSize = true };
     private readonly Button _novidades = new() { Text = "O que mudou", Tag = "link", AutoSize = true };
     private readonly Button _depois = new() { Text = "Depois", AutoSize = true };
-    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 6 * 60 * 60 * 1000 };
+    private readonly System.Windows.Forms.Timer _timer = new() { Interval = (int)Atualizacao.IntervaloVerificacao.TotalMilliseconds };
     private VersaoNova? _nova;
     private Version? _dispensada;
     private CancellationTokenSource? _baixando;
@@ -61,7 +61,7 @@ public sealed class FaixaAtualizacao : Panel, IControlePadrao
         Iniciar();
     }
 
-    /// <summary>Primeira verificação 3 s depois de a janela abrir; depois a cada 6 h. Roda uma vez só.</summary>
+    /// <summary>Primeira verificação 3 s depois de a janela abrir; depois a cada 1 h. Roda uma vez só.</summary>
     private void Iniciar()
     {
         if (_iniciada || _canal is null || IsDisposed) return;
@@ -88,6 +88,28 @@ public sealed class FaixaAtualizacao : Panel, IControlePadrao
         catch { return; } // sem internet, servidor fora etc.: tenta de novo na próxima vez
         if (IsDisposed || v is null || v.Numero == _dispensada) return;
         Mostrar(v);
+    }
+
+    /// <summary>A faixa consulta sozinha (programa publicado e com canal); é quando o rodapé mostra "Verificar atualizações".</summary>
+#if DEBUG
+    public bool Ativa => false;
+#else
+    public bool Ativa => _canal is not null;
+#endif
+
+    /// <summary>Consulta pedida pelo usuário: volta a mostrar a versão dispensada com "Depois" e diz o que encontrou.</summary>
+    public async Task<ResultadoConsulta> VerificarAgoraAsync()
+    {
+        if (_canal is null) return ResultadoConsulta.Falhou;
+        if (_baixando != null) return ResultadoConsulta.NovaVersao; // já está baixando: a faixa está na tela
+        _dispensada = null;
+        VersaoNova? v;
+        try { v = await Atualizacao.VerificarAsync(_canal, Atualizacao.VersaoAtual); }
+        catch { return ResultadoConsulta.Falhou; }
+        if (IsDisposed) return ResultadoConsulta.Falhou;
+        if (v is null) return ResultadoConsulta.Atualizado;
+        if (_baixando == null) Mostrar(v);
+        return ResultadoConsulta.NovaVersao;
     }
 
     /// <summary>Mostra a faixa para uma versão (também usado nas capturas de tela do padrão).</summary>

@@ -49,6 +49,7 @@ def montar(escuro=None, marca=None, com_licenca=False):
 
     j.faixa_atualizacao.mensagem.setText("Nova versão 1.4.0 do Programa de Exemplo disponível (você usa a 1.3.2).")
     j.faixa_atualizacao.show()
+    j.rodape.bt_verificar.show()  # no programa publicado aparece sozinho; aqui só para a captura
     j.rodape.status.setText("Verificando arquivos…")
     j.rodape.conta.setText("Licença ativa")
     if com_licenca:
